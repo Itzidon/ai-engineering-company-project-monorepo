@@ -13,9 +13,10 @@ def create_mcp_client(token):
             "Se requiere un token OAuth."
         )
 
-    url = os.getenv(
-        "BRASALAND_MCP_URL",
-        "http://127.0.0.1:8001/mcp",
+    url = (
+        os.getenv("BRASALAND_MCP_URL")
+        or os.getenv("MCP_URL")
+        or "http://127.0.0.1:8001/mcp/"
     )
 
     return MultiServerMCPClient({
