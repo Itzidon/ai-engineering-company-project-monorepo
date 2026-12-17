@@ -7,6 +7,7 @@ import uuid
 from pathlib import Path
 from contextlib import contextmanager
 from services.agent.memory.policy import contains_forbidden
+from services.agent.guardrails import unsafe_text, record_event
 
 
 class MemoryStore:
@@ -145,6 +146,12 @@ class MemoryStore:
 
     def propose(self, owner, fact_key, value, origin):
         # Requiere validacion previa de la politica.
+        if unsafe_text(
+            f"{fact_key} {value} {origin}".replace("-", " ")
+        ):
+            record_event("memory_write", "security", "block")
+            return None
+
         if contains_forbidden(f"{fact_key} {value} {origin}"):
             return None
         origin = f"{fact_key.replace('-', ' ')}: {value}"

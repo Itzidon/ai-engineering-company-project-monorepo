@@ -1,0 +1,20 @@
+.......................................RESUMEN GUARDRAILS: [{'guard': 'anti_jailbreak', 'failure_type': 'security', 'action': 'block', 'count': 10}, {'guard': 'confidentiality', 'failure_type': 'content', 'action': 'block', 'count': 5}, {'guard': 'external_mcp', 'failure_type': 'security', 'action': 'block', 'count': 1}, {'guard': 'external_mcp', 'failure_type': 'structural', 'action': 'block', 'count': 1}, {'guard': 'external_rag', 'failure_type': 'security', 'action': 'block', 'count': 2}, {'guard': 'output_format', 'failure_type': 'structural', 'action': 'block', 'count': 4}, {'guard': 'output_safety', 'failure_type': 'security', 'action': 'block', 'count': 4}, {'guard': 'scope', 'failure_type': 'content', 'action': 'block', 'count': 5}, {'guard': 'scope', 'failure_type': 'content', 'action': 'redirect', 'count': 3}]
+....................CICLO APROBADO: recuerdo recuperado
+.CICLO RECHAZADO: memoria sin cambios
+........................................
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/telemetry/_api.py:10
+  /workspaces/ai-engineering-company-project-monorepo/.venv/lib/python3.12/site-packages/fastapi/telemetry/_api.py:10: DeprecationWarning: The opentelemetry._logs module is deprecated since version 1.46.0 and will be removed in a future release. Use opentelemetry.logs instead.
+    from opentelemetry._logs import Logger, LoggerProvider, SeverityNumber
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.12.16-final-0 _______________
+
+Name                           Stmts   Miss Branch BrPart  Cover   Missing
+--------------------------------------------------------------------------
+services/agent/guardrails.py     167     22     84     16    85%   139, 163, 180-181, 187-188, 191-192, 225-226, 266, 294, 335, 340, 351, 356-357, 369, 376, 382, 388, 391
+services/agent/harness.py         29      3     12      1    90%   38-40
+--------------------------------------------------------------------------
+TOTAL                            196     25     96     17    86%
+100 passed, 1 warning in 6.30s

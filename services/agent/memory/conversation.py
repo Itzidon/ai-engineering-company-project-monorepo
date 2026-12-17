@@ -1,6 +1,7 @@
 """Integracion de memoria con el agente existente."""
 
 import re
+from services.agent.guardrails import unsafe_text, validate_answer, REJECTION, record_event
 from uuid import uuid4
 
 from services.agent.memory.policy import normalize
@@ -15,6 +16,12 @@ def recall(store, owner, question, language="es"):
     matches = []
 
     for item in store.read(owner):
+        if unsafe_text(
+            (item["fact_key"] + " " + item["value"]).replace("-", " ")
+        ):
+            record_event("memory_recall", "security", "block")
+            continue
+
         parts = item["fact_key"].split(":")
 
         if len(parts) != 3:
@@ -70,7 +77,15 @@ def run_memory_turn(store, owner, message,
 
     if question.strip():
         result = responder(question)
-        answer = result["answer"]
+        answer = validate_answer(result["answer"])
+
+        if (
+            result.get("guardrail_blocked")
+            or answer != result["answer"]
+            or answer == REJECTION
+        ):
+            result["answer"] = answer
+            return result
 
         remembered = recall(
             store, owner, question, language

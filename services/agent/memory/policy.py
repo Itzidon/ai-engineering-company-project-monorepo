@@ -2,6 +2,7 @@
 
 import re
 import unicodedata
+from services.agent.guardrails import unsafe_text
 
 
 ALLOWED_CATEGORIES = {
@@ -88,7 +89,7 @@ def validate_proposal(proposal, origin):
         proposal[field] for field in fields
     )
 
-    if contains_forbidden(content):
+    if contains_forbidden(content) or unsafe_text(content):
         return False
 
     evidence = normalize(proposal["evidence"])
