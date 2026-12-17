@@ -38,6 +38,9 @@ export function mount(root) {
     if(t.error || t.reason)add(box,"p",t.error||t.reason);
     if(t.retryable)add(box,"button","Reintentar").onclick=()=>submit("/"+t.ticket_id+"/retry");
     if(!m)return;
+    add(box,"small",m.mode==="openai"?"Análisis con OpenAI":"Análisis por reglas");
+    if(t.handoff.overview)add(box,"p",t.handoff.overview);
+    for(const c of t.handoff.conflicts||[])add(box,"p","Revisar con Marketing · "+c);
     for(const [key,label] of Object.entries(labels)){
       const value=m[key];
       add(box,"p",label+" · "+((Array.isArray(value)?value.join(" "):value)||"Sin indicar"));

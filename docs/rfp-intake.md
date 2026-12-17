@@ -19,3 +19,11 @@ Camila Ospina coordina el ticket. Cada usuario autenticado consulta sus propias 
 - La legibilidad usa palabras por oración y una aproximación de Flesch-Kincaid con grupos vocálicos. No está calibrada para español. Tokens estimados por longitud / 4. No son costes reales.
 - BackgroundTasks se ejecuta en el proceso existente. PostgreSQL conserva el ticket antes de responder. La escritura de resultados y estado final es atómica. Un error técnico mantiene analizando con error visible. POST /api/rfps/{ticket_id}/retry permite reintentar tras un error o 10 minutos sin actualización. El identificador de intento y bloqueo de fila impiden que un intento anterior sobrescriba el nuevo.
 - Parte 2 consume rfp_ticket.handoff solo con analisis_completo. Contiene ticket_id, metadata, summary y workstreams con department_id, contact y key_aspects (task, evidence, open_questions). No releer PDF.
+
+## Modo opcional con modelo
+
+Por defecto RFP_MODE=rules conserva el procesamiento local. Para probar con datos autorizados, define OPENAI_API_KEY como secreto y arranca la API con RFP_MODE=openai. RFP_MODEL permite elegir un modelo con salidas estructuradas (por defecto gpt-4o-mini). Se envía el texto a OpenAI y se generan cargos. Prueba con los PDF del curso. No adjuntes credenciales ni documentos confidenciales al PR.
+
+El clasificador y el orquestador leen Markdown. Cada área recibe metadatos limitados y líneas seleccionadas. El sintetizador recibe las secciones y señala conflictos a Marketing. Los contactos, la identidad del ticket, las métricas y los extractos se resuelven localmente. El filtro de dígitos en texto generado no garantiza exactitud semántica. Los fallos del proveedor usan el mecanismo existente de error y reintento sin simular un descarte ni cambiar silenciosamente a reglas.
+
+Pruebas locales con RFP_MODE=rules y RFP_SAMPLES apuntando a los tres PDF oficiales. Ejecuta uv run python -m pytest -o addopts= -q tests/pipelines/test_rfp.py tests/pipelines/test_rfp_model.py. Las pruebas del modo OpenAI simulan respuestas. Para validar el proveedor real, sube un PDF válido nuevo desde /rfps y verifica la etiqueta de OpenAI, las fuentes y las tareas. Los tickets anteriores mantienen su resultado original.

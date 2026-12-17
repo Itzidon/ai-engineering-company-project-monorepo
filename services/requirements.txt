@@ -19,3 +19,4 @@ flower>=2.2.0
 
 pypdf>=6,<8
 langgraph>=1,<2
+openai>=3.66.0
