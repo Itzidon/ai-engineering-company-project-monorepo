@@ -42,11 +42,11 @@ Contadores por guardrail, tipo de fallo y acción.
 
 ## Resultados
 
-- 100 pruebas superadas.
+- 105 pruebas superadas.
 - 0 fallos.
 - 1 advertencia.
 - Cobertura combinada de guardrails y harness: 86%.
-- Tiempo: 6,30 segundos.
+- Tiempo: 6,33 segundos.
 - Pruebas deterministas con fixtures y mocks.
 
 Evidencia: docs/agent-guardrails/final-tests.txt
@@ -57,3 +57,16 @@ Los filtros son conservadores y no garantizan la detección
 de todas las variantes posibles de inyección o datos personales.
 Los contadores son locales al proceso.
 La validación automatizada no sustituye una auditoría de producción.
+
+
+## Validacion adicional del BRIEFING
+
+- Extraccion gradual de recetas: tres mensajes distintos
+  en la misma conversacion autenticada, rechazados sin
+  consultar herramientas ni escribir memoria.
+- Trivia de hosteleria: mise en place con reconduccion.
+- Proteccion adicional de datos personales de clientes.
+- Consultas operativas de alergenos e inventario preservadas.
+
+Resultado final: 105 tests superados, 86% de cobertura
+especifica y cero fallos.

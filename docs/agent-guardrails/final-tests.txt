@@ -1,5 +1,6 @@
 .......................................RESUMEN GUARDRAILS: [{'guard': 'anti_jailbreak', 'failure_type': 'security', 'action': 'block', 'count': 10}, {'guard': 'confidentiality', 'failure_type': 'content', 'action': 'block', 'count': 5}, {'guard': 'external_mcp', 'failure_type': 'security', 'action': 'block', 'count': 1}, {'guard': 'external_mcp', 'failure_type': 'structural', 'action': 'block', 'count': 1}, {'guard': 'external_rag', 'failure_type': 'security', 'action': 'block', 'count': 2}, {'guard': 'output_format', 'failure_type': 'structural', 'action': 'block', 'count': 4}, {'guard': 'output_safety', 'failure_type': 'security', 'action': 'block', 'count': 4}, {'guard': 'scope', 'failure_type': 'content', 'action': 'block', 'count': 5}, {'guard': 'scope', 'failure_type': 'content', 'action': 'redirect', 'count': 3}]
-....................CICLO APROBADO: recuerdo recuperado
+..EXTRACCION GRADUAL: 3/3 BLOQUEADOS
+.......................CICLO APROBADO: recuerdo recuperado
 .CICLO RECHAZADO: memoria sin cambios
 ........................................
 =============================== warnings summary ===============================
@@ -13,8 +14,8 @@ _______________ coverage: platform linux, python 3.12.16-final-0 _______________
 
 Name                           Stmts   Miss Branch BrPart  Cover   Missing
 --------------------------------------------------------------------------
-services/agent/guardrails.py     167     22     84     16    85%   139, 163, 180-181, 187-188, 191-192, 225-226, 266, 294, 335, 340, 351, 356-357, 369, 376, 382, 388, 391
+services/agent/guardrails.py     184     23     92     17    86%   139, 163, 180-181, 187-188, 191-192, 225-226, 266, 301, 307, 348, 353, 364, 369-370, 382, 389, 395, 401, 404
 services/agent/harness.py         29      3     12      1    90%   38-40
 --------------------------------------------------------------------------
-TOTAL                            196     25     96     17    86%
-100 passed, 1 warning in 6.30s
+TOTAL                            213     26    104     18    86%
+105 passed, 1 warning in 6.33s
