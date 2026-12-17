@@ -38,7 +38,7 @@ def environment(tmp_path, monkeypatch):
     )
 
     monkeypatch.setattr(
-        routes, "MemoryStore", lambda: store
+        routes, "MemoryStore", lambda **kwargs: MemoryStore(store.path, **kwargs)
     )
 
     monkeypatch.setattr(
@@ -107,7 +107,8 @@ def query(client, token=None, question=MESSAGE):
         json={
             "question": question,
             "memory_enabled": True,
-            "language": "es"
+            "language": "es",
+            "conversation_id": "test-chat"
         }
     )
 

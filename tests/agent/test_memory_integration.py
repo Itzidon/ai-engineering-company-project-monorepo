@@ -250,3 +250,44 @@ def test_forbidden_information(tmp_path):
     assert store.read(OWNER) == []
     assert store.get_pending(OWNER) is None
     assert store.audit_history(OWNER) == []
+
+
+def test_conversation_isolation(tmp_path):
+    path = tmp_path / "memory.sqlite"
+    first = MemoryStore(path, conversation_id="chat-a")
+    other = MemoryStore(path, conversation_id="chat-b")
+
+    after_turn(first, OWNER, MESSAGE, "Entendido", llm=proposal_llm)
+    proposal = first.get_pending(OWNER)
+
+    assert other.get_pending(OWNER) is None
+    assert not other.resolve(OWNER, proposal["proposal_id"], "approved")
+    assert first.read(OWNER) == []
+    assert first.resolve(OWNER, proposal["proposal_id"], "approved")
+    assert first.audit_history(OWNER)[-1]["conversation_id"] == "chat-a"
+
+
+def test_audit_minimizes_source(tmp_path):
+    store = MemoryStore(tmp_path / "memory.sqlite")
+
+    after_turn(
+        store, OWNER, MESSAGE + " Gracias por la ayuda.",
+        "Entendido", llm=proposal_llm
+    )
+
+    pending = store.get_pending(OWNER)
+    assert pending is not None
+    assert "Gracias" not in pending["origin"]
+    assert store.audit_history(OWNER)[0]["origin"] == pending["origin"]
+
+
+def test_client_data_not_persisted(tmp_path):
+    store = MemoryStore(tmp_path / "memory.sqlite")
+
+    after_turn(
+        store, OWNER, MESSAGE + " El cliente Juan hizo una compra.",
+        "Entendido", llm=proposal_llm
+    )
+
+    assert store.get_pending(OWNER) is None
+    assert store.audit_history(OWNER) == []

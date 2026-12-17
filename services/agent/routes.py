@@ -3,7 +3,7 @@
 import logging
 
 from fastapi import APIRouter, HTTPException, Header
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import Literal
 from services.api.auth.security import get_current_user
 from services.agent.memory.store import MemoryStore
@@ -24,6 +24,10 @@ class AgentRequest(BaseModel):
     question: str
     memory_enabled: bool = False
     language: Literal["es", "en"] = "es"
+    conversation_id: str | None = Field(
+        default=None, min_length=1, max_length=64,
+        pattern=r"^[a-zA-Z0-9][a-zA-Z0-9_-]*$",
+    )
 
 
 class AgentResponse(BaseModel):
@@ -61,6 +65,11 @@ def agent_query(
                 detail="Memoria reservada a gerentes"
             )
 
+        if request.conversation_id is None:
+            raise HTTPException(
+                status_code=422,
+                detail="conversation_id requerido para memoria",
+            )
         owner = f"manager:{user['id']}"
 
     marker = backend_token.set(token)
@@ -68,7 +77,7 @@ def agent_query(
     try:
         if owner is not None:
             result = run_memory_turn(
-                MemoryStore(),
+                MemoryStore(conversation_id=request.conversation_id),
                 owner,
                 request.question,
                 responder=run_agent,

@@ -6,11 +6,12 @@ import time
 import uuid
 from pathlib import Path
 from contextlib import contextmanager
+from services.agent.memory.policy import contains_forbidden
 
 
 class MemoryStore:
     def __init__(self, path=None, ttl=90*86400,
-                 pending_ttl=86400, max_entries=100):
+                 pending_ttl=86400, max_entries=100, conversation_id="default"):
         self.path = Path(path or os.getenv(
             "AGENT_MEMORY_DB",
             "data/runtime/agent_memory.sqlite"
@@ -19,6 +20,7 @@ class MemoryStore:
         self.ttl = ttl
         self.pending_ttl = pending_ttl
         self.max_entries = max_entries
+        self.conversation_id = conversation_id
 
         with self.transaction() as db:
             db.execute("""
@@ -34,6 +36,7 @@ class MemoryStore:
             db.execute("""
                 CREATE TABLE IF NOT EXISTS pending (
                     owner TEXT PRIMARY KEY,
+                    conversation_id TEXT NOT NULL DEFAULT 'default',
                     proposal_id TEXT UNIQUE,
                     fact_key TEXT, value TEXT, origin TEXT,
                     created_at INTEGER, expires_at INTEGER
@@ -43,10 +46,38 @@ class MemoryStore:
                 CREATE TABLE IF NOT EXISTS audit (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     owner TEXT, proposal_id TEXT,
+                    conversation_id TEXT NOT NULL DEFAULT 'default',
                     fact_key TEXT, value TEXT, origin TEXT,
                     decision TEXT, timestamp INTEGER
                 )
             """)
+
+            legacy = not any(
+                row["name"] == "conversation_id"
+                for row in db.execute("PRAGMA table_info(pending)")
+            )
+            if legacy:
+                db.execute(
+                    "ALTER TABLE pending ADD COLUMN conversation_id "
+                    "TEXT NOT NULL DEFAULT 'legacy'"
+                )
+            if not any(
+                row["name"] == "conversation_id"
+                for row in db.execute("PRAGMA table_info(audit)")
+            ):
+                db.execute(
+                    "ALTER TABLE audit ADD COLUMN conversation_id "
+                    "TEXT NOT NULL DEFAULT 'legacy'"
+                )
+                db.execute(
+                    "UPDATE audit SET origin = fact_key || ': ' || value"
+                )
+            if legacy:
+                for row in db.execute("SELECT * FROM pending").fetchall():
+                    old = dict(row)
+                    old["origin"] = f'{old["fact_key"]}: {old["value"]}'
+                    self._audit(db, old, "discarded", int(time.time()))
+                db.execute("DELETE FROM pending")
 
     @contextmanager
     def transaction(self):
@@ -66,11 +97,11 @@ class MemoryStore:
         db.execute("""
             INSERT INTO audit (
                 owner, proposal_id, fact_key, value,
-                origin, decision, timestamp
-            ) VALUES (?, ?, ?, ?, ?, ?, ?)
+                origin, decision, timestamp, conversation_id
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
         """, (
             p["owner"], p["proposal_id"], p["fact_key"],
-            p["value"], p["origin"], decision, now
+            p["value"], p["origin"], decision, now, p["conversation_id"]
         ))
 
     def _cleanup(self, db, now):
@@ -107,13 +138,16 @@ class MemoryStore:
         with self.transaction() as db:
             self._cleanup(db, int(time.time()))
             row = db.execute(
-                "SELECT * FROM pending WHERE owner = ?",
-                (owner,)
+                "SELECT * FROM pending WHERE owner = ? AND conversation_id = ?",
+                (owner, self.conversation_id)
             ).fetchone()
             return dict(row) if row else None
 
     def propose(self, owner, fact_key, value, origin):
         # Requiere validacion previa de la politica.
+        if contains_forbidden(f"{fact_key} {value} {origin}"):
+            return None
+        origin = f"{fact_key.replace('-', ' ')}: {value}"
         now = int(time.time())
 
         with self.transaction() as db:
@@ -135,6 +169,7 @@ class MemoryStore:
 
             p = {
                 "owner": owner,
+                "conversation_id": self.conversation_id,
                 "proposal_id": uuid.uuid4().hex,
                 "fact_key": fact_key,
                 "value": value,
@@ -144,8 +179,11 @@ class MemoryStore:
             }
 
             db.execute("""
-                INSERT INTO pending VALUES (
-                    :owner, :proposal_id, :fact_key,
+                INSERT INTO pending (
+                    owner, conversation_id, proposal_id, fact_key,
+                    value, origin, created_at, expires_at
+                ) VALUES (
+                    :owner, :conversation_id, :proposal_id, :fact_key,
                     :value, :origin, :created_at, :expires_at
                 )
             """, p)
@@ -166,8 +204,8 @@ class MemoryStore:
 
             p = db.execute("""
                 SELECT * FROM pending
-                WHERE owner = ? AND proposal_id = ?
-            """, (owner, proposal_id)).fetchone()
+                WHERE owner = ? AND proposal_id = ? AND conversation_id = ?
+            """, (owner, proposal_id, self.conversation_id)).fetchone()
 
             if not p:
                 return False

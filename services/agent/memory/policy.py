@@ -23,6 +23,8 @@ def normalize(text):
 
 
 FORBIDDEN_PATTERNS = [
+    r"\b(cliente|clientes|customer|customers)\b",
+    r"\b(iban|cuenta bancaria|bank account|fecha de nacimiento|domicilio|movil|email)\b",
     r"\b(nomina|nominas|salario|salarios|sueldo|sueldos|payroll|salary|wage|wages|compensacion|compensation|bonificacion)\b",
     r"\b(dni|nie|cedula|passport|pasaporte|ssn|tarjeta|credit card)\b",
     r"\b(password|contrasena|credenciales|credentials|api key|secret key|token)\b",
@@ -70,6 +72,10 @@ def validate_proposal(proposal, origin):
     if proposal.get("confidence", 0) not in (
         "high",
     ):
+        return False
+
+    text = normalize(origin).strip()
+    if text.startswith("¿") or text.endswith("?"):
         return False
 
     if len(origin) > 2000:
