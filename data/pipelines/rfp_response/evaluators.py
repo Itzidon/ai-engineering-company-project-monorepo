@@ -56,6 +56,23 @@ def relevance(text, ctx):
 
 def compliance(text, ctx):
     t = " ".join(text.lower().split())
+    # Normalizar plazos sin modificar el borrador original.
+    words = "cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce"
+    numbers = {word: str(i) for i, word in enumerate(words.split())}
+    numbers.update({"un": "1", "una": "1"})
+
+    t = re.sub(
+        r"(?<! y )\b(\w+)\b(?=\s+(?:jornadas?|d[ií]as?|horas?)\b)",
+        lambda m: numbers.get(m[1], m[1]), t,
+    )
+
+    t = re.sub(
+        r"\b(?:jornadas?|d[ií]as?)\s+(?:laboral(?:es)?|laborables?|h[aá]bil(?:es)?)\b",
+        "días hábiles", t,
+    )
+
+    t = re.sub(r"\bjornadas?\b", "días", t)
+
     errors = {}
     marketing = ctx["department"] == "marketing"
     for sentence in re.split(r"(?<=[.!?])\s+", t):
@@ -87,7 +104,7 @@ def compliance(text, ctx):
             if any(
                 int(n) < 10 or unit != "días hábiles" for n, unit in times
             ) or re.search(
-                r"inmediat|mañana|una semana|menos de 10|(?:un|dos|tres|cuatro|cinco|seis|siete|ocho|nueve) días",
+                r"inmediat|mañana|una semana|menos de 10\b|(?:un|dos|tres|cuatro|cinco|seis|siete|ocho|nueve) días",
                 sentence,
             ):
                 errors["setup-sla-breach"] = (

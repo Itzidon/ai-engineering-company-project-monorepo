@@ -191,3 +191,24 @@ def test_marketing_requested_brand(payload):
 def test_resorts(payload):
     payload["metadata"]["scope"] = ["3 resort properties"]
     assert "3 resorts." in generate(context(payload), "", "")
+
+
+@pytest.mark.parametrize("plazo,ok", [
+    ("dos jornadas laborales", False),
+    ("una jornada laboral", False),
+    ("9 jornadas laborables", False),
+    ("menos de diez días hábiles", False),
+    ("diez jornadas laborales", True),
+    ("10 jornadas hábiles", True),
+    ("doce jornadas laborales", True),
+])
+def test_plazos_es(payload, plazo, ok):
+    ctx = context(payload)
+    text = generate(ctx, "", "").replace(
+        "al menos 10 días hábiles", plazo
+    )
+    result = ev.evaluate(text, ctx)
+
+    # La regla de origen exige además respaldo para cifras distintas de 10.
+    assert result["overall_pass"] is (ok and plazo != "doce jornadas laborales")
+    assert ("setup-sla-breach" in result["compliance"]["rule_ids"]) is not ok
