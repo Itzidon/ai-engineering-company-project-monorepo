@@ -23,3 +23,4 @@ playwright-report/
 .env.auth
 data/eval/agent_traces/
 data/runtime/
+/data/raw/*.pdf

@@ -55,7 +55,7 @@ function LoginForm() {
           /^[a-f0-9]{64}$/.test(data.telemetry_user_id)) {
         sessionStorage.setItem("brasaland_telemetry_user", data.telemetry_user_id);
       }
-      router.replace("/suppliers");
+      router.replace(searchParams.get("next") === "/rfps" ? "/rfps" : "/suppliers");
     } catch {
       setError("No se pudo conectar con el servidor. Comprueba tu conexión e inténtalo de nuevo.");
     } finally {
