@@ -216,6 +216,7 @@ export default function IncidentsPage() {
           los restaurantes.
         </p>
         <a href="/suppliers">Ir a proveedores</a>
+        <a href="/rfps">Solicitudes de propuesta</a>
       </header>
 
       {notice && (

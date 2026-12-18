@@ -1,3 +1,4 @@
+from services.routers.rfp import router as rfp_router
 from services.reporting.routes import router as reporting_router, tasks_router
 from services.routers.inventory import router as inventory_router
 import logging
@@ -140,6 +141,7 @@ def root():
 # Inventario Brasaland - Hito 5
 
 app.include_router(inventory_router)
+app.include_router(rfp_router)
 
 app.include_router(telemetry_router)
 
