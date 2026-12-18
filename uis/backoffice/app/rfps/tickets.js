@@ -20,11 +20,12 @@ export function mount(root) {
   send.style.cssText="background:#893317;color:white;padding:10px 20px;border-radius:8px;cursor:pointer";
   const alert=add(root,"p","");
   alert.setAttribute("role","status");
-  add(root,"h2","Mis últimos tickets");
+  add(root,"h2","Mis tickets y firmas asignadas");
+  add(root,"button","Actualizar tickets").onclick=refresh;
   const list=add(root,"div","");
   async function api(path="",options={}){
     const token=localStorage.getItem("brasaland_token");
-    const res=await fetch("/api/rfps"+path,{...options,cache:"no-store",headers:{Authorization:"Bearer "+token}});
+    const res=await fetch("/api/rfps"+path,{...options,cache:"no-store",headers:{...(typeof options.body==="string"?{"Content-Type":"application/json"}:{}),Authorization:"Bearer "+token}});
     if(res.status===401) {location.assign("/login?next=/rfps");throw Error("Inicia sesión");}
     if(!res.ok) throw Error((await res.json()).detail || "No se pudo consultar la API");
     return res.json();
@@ -35,7 +36,7 @@ export function mount(root) {
     const m=t.handoff?.metadata;
     add(box,"h3",(m?.client_name||"Solicitud")+" · "+t.status);
     add(box,"small","Ticket "+t.ticket_id);
-    if(t.error || t.reason)add(box,"p",t.error||t.reason);
+    if(!t.handoff?.approval && (t.error || t.reason))add(box,"p",t.error||t.reason);
     if(t.retryable)add(box,"button","Reintentar").onclick=()=>submit("/"+t.ticket_id+"/retry");
     if(!m)return;
     const final=t.handoff.part3;
@@ -44,6 +45,8 @@ export function mount(root) {
       start.style.cssText="display:block;margin:14px 0;padding:10px 16px;color:white;background:#893317;border-radius:8px;cursor:pointer";
       start.onclick=async()=>{start.disabled=true;try{await submit("/"+t.ticket_id+"/response");}finally{start.disabled=false;}};
     }
+    if(final)approvals(box,t,submit);
+    if(t.handoff.approval){add(box,"p","Alcance · "+(m.scope||[]).join(" "));return;}
     if(!final){
       for(const [dept,step] of Object.entries(t.handoff.progress||{})){
         add(box,"p",teams[dept]+" · intento "+step.iteration+" · "+(step.evaluation_results?.overall_pass?"Evaluación superada":step.phase));
@@ -88,7 +91,8 @@ export function mount(root) {
     const seq=++version;
     clearTimeout(timer);
     try{
-      const tickets=await api();
+      const [mine,queue]=await Promise.all([api(),api("/approval/inbox")]);
+      const tickets=[...new Map([...mine,...queue].map(t=>[t.ticket_id,t])).values()];
       if(stopped||seq!==version)return;
       list.replaceChildren();
       if(!tickets.length)add(list,"p","Todavía no hay solicitudes.");
@@ -101,10 +105,10 @@ export function mount(root) {
     try{
       const t=await api(path,{method:"POST",body});
       if(stopped)return;
-      alert.textContent="Ticket recibido · "+t.ticket_id;
+      alert.textContent=t.status+" · "+t.ticket_id;
       form.reset();
       await refresh();
-    }catch(e){alert.textContent=e.message;}
+    }catch(e){alert.textContent=e.message;window.alert(e.message);}
     finally{send.disabled=false;}
   }
   form.onsubmit=e=>{
@@ -115,4 +119,67 @@ export function mount(root) {
   };
   refresh();
   return ()=>{stopped=true;clearTimeout(timer);};
+}
+function approvals(box,t,submit){
+  const c=t.handoff.approval, roles=t.roles||[], base="/"+t.ticket_id+"/approval";
+  const button=(p,label,click)=>{
+    const b=add(p,"button",label);
+    b.style.cssText="background:#71351f;color:white;border-radius:6px;padding:8px 12px;margin:6px;cursor:pointer";
+    b.onclick=async()=>{b.disabled=true;try{await click()}finally{b.disabled=false}};
+  };
+  if(c?.document){
+    add(box,"h3","Propuesta final · firmas completas");
+    const doc=add(box,"pre",c.document.markdown);
+    doc.style.whiteSpace="pre-wrap";
+    button(box,"Descargar propuesta (.md)",()=>{
+      const a=document.createElement("a");
+      a.href=URL.createObjectURL(new Blob([c.document.markdown],{type:"text/markdown;charset=utf-8"}));
+      a.download="Brasaland-"+t.ticket_id+".md";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+    });
+  }else if(roles.includes("marketing")){
+    const wrap=add(box,"details","");wrap.open=!c;
+    add(wrap,"summary",c?"Modificar condiciones y renovar todas las firmas":"Confirmar importes e iniciar firmas");
+    add(wrap,"p","Usa importes verificados. Compara el coste de Procurement y el precio de Operaciones para la misma unidad.");
+    const fields={};
+    const both=["operaciones","procurement"].every(d=>t.handoff.metadata.departments_needed.includes(d));
+    for(const [k,label] of Object.entries({annual_usd:"Total anual USD",annual_cop:"Total anual COP",...(both?{cost:"Coste USD",price:"Precio USD"}:{}),source:"Fuente de los importes"})){
+      const l=add(wrap,"label",label+" ");l.style.display="block";
+      const i=fields[k]=add(l,"input","");i.type=k==="source"?"text":"number"; i.step="any";i.value=c?.terms[k]??"";i.style.border="1px solid #aaa";
+    }
+    const unit=add(wrap,"select","");
+    for(const u of ["evento","cubierto"])add(unit,"option",u).value=u;
+    unit.value=c?.terms.unit||"evento";
+    button(wrap,c?"Renovar firmas":"Iniciar firmas",()=>{
+      if(Object.values(fields).some(x=>!x.value.trim()))return window.alert("Completa los importes y su fuente.");
+      if(c&&!confirm("Se renovarán todas las firmas. ¿Continuar?"))return;
+      return submit(base,JSON.stringify({unit:unit.value,...Object.fromEntries(Object.entries(fields).map(([k,i])=>[k,i.value]))}));
+    });
+  }else if(!c)add(box,"p","Pendiente de confirmación económica por Camila Ospina.");
+  if(!c)return;
+  add(box,"p","Condiciones · "+JSON.stringify(c.terms));
+  if(c.conflicts.length)add(box,"p","Pendiente · "+c.conflicts.join(", "));
+  for(const [d,s] of Object.entries(c.items)){
+    const p=add(box,"section","");p.style.cssText="border-left:4px solid #97642d;padding:12px;margin:10px 0";
+    add(p,"strong",(teams[d]||"CEO")+" · "+(t.names?.[d]||s.contact||"Mariana Restrepo")+" · "+s.approval_status);
+    add(p,"p",s.draft_content);
+    if(s.note)add(p,"p",s.note);
+    if(s.approved_at)add(p,"small",s.approved_at);
+    if(d!=="ceo"){
+      const detail=add(p,"details","");add(detail,"summary",s.evaluation_results.overall_pass?"Ver evaluación":"Revisar evaluación provisional");
+      add(detail,"pre",JSON.stringify(s.evaluation_results,null,2)).style.whiteSpace="pre-wrap";
+    }
+    if(!roles.includes(d)||s.approval_status==="aprobado")continue;
+    const field=add(p,"textarea","");field.style.cssText="display:block;width:100%;border:1px solid #aaa;padding:8px";
+    const act=action=>submit(base+"/"+d+"/resume",JSON.stringify({token:s.token,action,[action==="revise"?"draft":"note"]:field.value}));
+    if(s.approval_status==="rechazado"){
+      field.value=s.draft_content;field.rows=8;
+      if(s.rounds<3)button(p,"Presentar corrección",()=>act("revise"));
+      else add(p,"p","Límite de correcciones alcanzado. Contacta con Marketing.");
+    }else{
+      field.placeholder="Motivo obligatorio al devolver o rechazar";
+      for(const [k,v] of Object.entries({approve:"Aprobar",reject:"Rechazar",request_changes:"Solicitar cambios"}))button(p,v,()=>act(k));
+    }
+  }
+  const audit=add(box,"details","");add(audit,"summary","Historial de aprobación");
+  add(audit,"pre",JSON.stringify(c.trace,null,2)).style.whiteSpace="pre-wrap";
 }
