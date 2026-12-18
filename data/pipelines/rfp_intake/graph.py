@@ -11,7 +11,10 @@ from .agents import classify, convert, metadata, orchestrate, synthesize, worker
 from . import model_agents
 
 
+from ..rfp_trace import traced
+
 class State(TypedDict, total=False):
+    trace: Annotated[list, add]
     mode: str
     path: str
     ticket_id: str
@@ -23,6 +26,7 @@ class State(TypedDict, total=False):
     handoff: dict
 
 
+@traced("markdown")
 def ingest(s):
     mode = os.getenv("RFP_MODE", "rules")
     if mode not in ("rules", "openai"):
@@ -30,21 +34,25 @@ def ingest(s):
     return {"mode": mode, "md": convert(s["path"])}
 
 
+@traced("classifier")
 def decide(s):
     fn = model_agents.classify_document if s["mode"] == "openai" else classify
     return {"decision": fn(s["md"])}
 
 
+@traced("worker")
 def execute(job):
     fn = model_agents.analyze if job["meta"].get("mode") == "openai" else worker
     return {"sections": [fn(**job)]}
 
 
+@traced("synthesizer")
 def finish(s):
     fn = model_agents.summarize if s["mode"] == "openai" else synthesize
     return {"handoff": fn(s["ticket_id"], s["meta"], s["sections"])}
 
 
+@traced("orchestrator")
 def plan(s):
     if s["mode"] == "openai":
         return model_agents.plan_document(s["md"])

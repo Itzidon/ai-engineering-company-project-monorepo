@@ -7,7 +7,7 @@ function add(parent,tag,text){
   return element;
 }
 export function mount(root) {
-  let stopped=false, timer, version=0;
+  let stopped=false, timer, version=0, lastId=null;
   root.replaceChildren();
   add(root,"a","← Incidencias").href="/incidents";
   add(root,"h1","Solicitudes de propuesta");
@@ -97,6 +97,8 @@ export function mount(root) {
       list.replaceChildren();
       if(!tickets.length)add(list,"p","Todavía no hay solicitudes.");
       tickets.forEach(card);
+      const current=tickets.find(row=>row.ticket_id===lastId);
+      alert.textContent=current ? current.status+" · "+current.ticket_id : "";
       if(tickets.some(t=>(t.status==="analizando"&&!t.retryable)||(["generando_borrador","en_evaluación"].includes(t.status)&&!t.handoff?.part3&&!t.retry_response)))timer=setTimeout(refresh,1800);
     }catch(e){if(!stopped){alert.textContent=e.message;timer=setTimeout(refresh,5000);}}
   }
@@ -105,7 +107,7 @@ export function mount(root) {
     try{
       const t=await api(path,{method:"POST",body});
       if(stopped)return;
-      alert.textContent=t.status+" · "+t.ticket_id;
+      lastId=t.ticket_id;
       form.reset();
       await refresh();
     }catch(e){alert.textContent=e.message;window.alert(e.message);}
@@ -180,6 +182,6 @@ function approvals(box,t,submit){
       for(const [k,v] of Object.entries({approve:"Aprobar",reject:"Rechazar",request_changes:"Solicitar cambios"}))button(p,v,()=>act(k));
     }
   }
-  const audit=add(box,"details","");add(audit,"summary","Historial de aprobación");
+  const audit=add(box,"details","");add(audit,"summary","Historial del flujo RFP");
   add(audit,"pre",JSON.stringify(c.trace,null,2)).style.whiteSpace="pre-wrap";
 }

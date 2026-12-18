@@ -229,6 +229,33 @@ def test_pdf_upload_to_document(factory, monkeypatch, tmp_path):
         login(1)
         final = client.get(key).json()
         assert final["status"] == f.DONE
+        events = final["handoff"]["approval"]["trace"]
+        names = [e["agent"] for e in events]
+
+        assert names[:3] == [
+            "markdown", "classifier", "orchestrator"
+        ]
+
+        assert names.count("worker") == 4
+
+        assert names.index("synthesizer") < names.index("generate")
+
+        assert names.count("human_signoff.resume") == 5
+
+        assert names[-1] == "synthesize"
+
+        for node in ("generate", "evaluate"):
+            assert {
+                e["input"]["ctx"]
+                for e in events
+                if e["agent"] == node
+            } == {
+                "marketing",
+                "operaciones",
+                "procurement",
+                "training"
+            }
+
         doc = final["handoff"]["approval"]["document"]
         assert len(doc["sections"]) == 4 and "Sunset Bay" in doc["markdown"]
         assert "Precio pendiente" not in doc["markdown"]

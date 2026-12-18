@@ -284,7 +284,7 @@ def begin(t, terms, user):
         "terms": terms.model_dump(),
         "items": items,
         "versions": old["versions"] + 1 if old else 1,
-        "trace": deepcopy(old["trace"]) if old else [],
+        "trace": deepcopy(old["trace"]) if old else h.get("trace", []) + p.get("trace", []),
         "ceo_required": terms.annual_usd > 50000
         or ceo_review(h) is True
         or p["ceo_policy"]["requires_ceo_by_estimate"] is True,
