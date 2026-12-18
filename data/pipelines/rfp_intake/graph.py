@@ -1,4 +1,5 @@
 import os
+from contextvars import ContextVar
 from operator import add
 from typing import Annotated, TypedDict
 
@@ -12,6 +13,9 @@ from . import model_agents
 
 
 from ..rfp_trace import traced
+
+on_valid = ContextVar("on_valid", default=None)
+
 
 class State(TypedDict, total=False):
     trace: Annotated[list, add]
@@ -37,7 +41,13 @@ def ingest(s):
 @traced("classifier")
 def decide(s):
     fn = model_agents.classify_document if s["mode"] == "openai" else classify
-    return {"decision": fn(s["md"])}
+    decision = fn(s["md"])
+    notify = on_valid.get()
+
+    if decision["valid"] and notify:
+        notify(s["md"])
+
+    return {"decision": decision}
 
 
 @traced("worker")

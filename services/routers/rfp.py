@@ -8,12 +8,29 @@ from data.pipelines.rfp_intake.jobs import ROOT, RfpMetadata, Ticket, now, run, 
 from data.pipelines.rfp_response.jobs import can_resume, claim, run_response
 from services.api.auth.security import get_current_user
 from services.database import get_db
+from services import rfp_events
+from services.api.auth.security import oauth2_scheme
+from jose import jwt
 
 router = APIRouter(prefix="/api/rfps", tags=["RFP"])
 
 
 AUTH_DEP = Depends(get_current_user)
 DB_DEP = Depends(get_db)
+
+
+def stream_identity(user=AUTH_DEP, token=Depends(oauth2_scheme)):
+    # The existing authentication dependency validates the JWT.
+    key = str(user["id"])
+    claims = jwt.get_unverified_claims(token)
+    return (
+        key,
+        "marketing" in flow.roles(key),
+        float(claims["exp"]),
+    )
+
+
+rfp_events.register(router, stream_identity)
 
 
 def owner(user=AUTH_DEP):

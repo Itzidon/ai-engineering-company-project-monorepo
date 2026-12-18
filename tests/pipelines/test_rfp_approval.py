@@ -260,3 +260,92 @@ def test_pdf_upload_to_document(factory, monkeypatch, tmp_path):
         assert len(doc["sections"]) == 4 and "Sunset Bay" in doc["markdown"]
         assert "Precio pendiente" not in doc["markdown"]
         print(doc["markdown"])
+
+
+def test_sse_real_pdf(factory, monkeypatch, tmp_path):
+    import json
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    from services.database import get_db
+    from services.routers import rfp
+    from services.api.auth import security, storage
+    from services import rfp_events
+
+    def session():
+        with Session(factory.engine) as db:
+            yield db
+
+    app = FastAPI()
+    app.include_router(rfp.router)
+    app.dependency_overrides[get_db] = session
+
+    monkeypatch.setenv("JWT_SECRET_KEY", intake.uid())
+    monkeypatch.setenv("AUTH_DB_PATH", str(tmp_path / "users.json"))
+    monkeypatch.setenv("RFP_MODE", "rules")
+    monkeypatch.setenv("RFP_ID_MARKETING", "1")
+
+    storage.create_user(
+        "marketing@example.invalid",
+        "unused"
+    )
+
+    monkeypatch.setattr(rfp, "ROOT", tmp_path)
+    monkeypatch.setattr(intake, "ROOT", tmp_path)
+
+    journal = rfp_events.Journal()
+
+    monkeypatch.setattr(intake, "journal", journal)
+    monkeypatch.setattr(rfp_events, "journal", journal)
+
+    pdf = Path(__file__).parent / "fixtures" / "approval-1.pdf"
+
+    assert pdf.exists()
+
+    with TestClient(app) as client:
+        token = security.create_access_token(1)
+
+        client.headers["Authorization"] = "Bearer " + token
+
+        response = client.post(
+            "/api/rfps",
+            files={
+                "file": (
+                    "sunset.pdf",
+                    pdf.read_bytes(),
+                    "application/pdf"
+                )
+            }
+        )
+
+        assert response.status_code == 202, response.text
+
+        ticket_id = response.json()["ticket_id"]
+
+        result = client.get("/api/rfps/" + ticket_id)
+
+        assert result.status_code == 200
+        assert result.json()["status"] == "analisis_completo"
+
+        assert len(journal.events) == 1
+
+        payload = json.loads(journal.events[0][3])
+
+        assert payload["ticket_id"] == ticket_id
+        assert payload["status"] == "analyzing"
+        assert payload["rfp_id"]
+        assert "client_name" in payload
+        assert "location" in payload
+        assert "service_type" in payload
+        assert "created_at" in payload
+
+        print("\n✅ PDF procesado correctamente")
+        print("✅ Autenticación JWT correcta")
+        print("✅ Notificación automática generada")
+        print("✅ Sin eventos duplicados")
+        print("\nevent: rfp_ticket_created")
+        print("data:", json.dumps(
+            payload,
+            indent=2,
+            ensure_ascii=False
+        ))

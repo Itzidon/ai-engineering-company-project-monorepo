@@ -1,3 +1,4 @@
+import { subscribe } from "./events.mjs";
 const labels = {client_name:"Cliente",location:"Lugar del servicio",service_type:"Servicio",deadline:"Plazo de respuesta",budget_range:"Presupuesto",scope:"Alcance"};
 const teams = {marketing:"Marketing",operaciones:"Operaciones",procurement:"Procurement",training:"Training"};
 function add(parent,tag,text){
@@ -12,6 +13,74 @@ export function mount(root) {
   add(root,"a","← Incidencias").href="/incidents";
   add(root,"h1","Solicitudes de propuesta");
   add(root,"p","Marketing · Camila Ospina · PDF con texto, máximo 10 MB");
+  const live=add(root,"small","Conectando avisos…");
+
+  live.style.cssText=
+    "display:block;color:#17633b;font-weight:600;margin:12px 0";
+
+  const warning=add(root,"p","");
+  warning.style.cssText="color:#a34809;font-weight:600";
+
+  const notices=add(root,"div","");
+  notices.setAttribute("aria-live","polite");
+
+  const unsubscribe=subscribe(
+    t=>{
+      const note=add(
+        notices,
+        "div",
+        ""
+      );
+
+      note.style.cssText=
+        "background:#fff3d6;color:#633310;"+
+        "border-left:5px solid #bc560a;"+
+        "padding:16px;margin:12px 0;"+
+        "border-radius:8px;";
+
+      add(note,"strong","🔔 Nueva solicitud de propuesta");
+
+      add(
+        note,
+        "p",
+        [
+          t.client_name,
+          t.location,
+          t.service_type
+        ].filter(Boolean).join(" · ")
+      );
+
+      add(
+        note,
+        "small",
+        "Ticket: "+t.ticket_id+
+        " · Estado inicial: "+t.status+
+        " · "+new Date(t.created_at).toLocaleString("es-ES")
+      );
+
+      notices.prepend(note);
+
+      if(notices.childElementCount>10){
+        notices.lastElementChild.remove();
+      }
+    },
+
+    text=>{
+      live.textContent=text;
+      live.style.color=text.includes("en directo")
+        ? "#17633b"
+        : "#a34809";
+    },
+
+    ()=>{
+      warning.textContent=
+        "Historial parcial tras la desconexión. "+
+        "Revisa los tickets recientes.";
+
+      refresh();
+    }
+  );
+
   const form=add(root,"form","");
   const input=add(form,"input","");
   input.type="file"; input.accept=".pdf"; input.required=true;
@@ -120,7 +189,7 @@ export function mount(root) {
     submit("",body);
   };
   refresh();
-  return ()=>{stopped=true;clearTimeout(timer);};
+  return ()=>{stopped=true;unsubscribe();clearTimeout(timer);};
 }
 function approvals(box,t,submit){
   const c=t.handoff.approval, roles=t.roles||[], base="/"+t.ticket_id+"/approval";

@@ -6,7 +6,9 @@ from uuid import uuid4
 from services.database import get_engine
 from sqlmodel import JSON, Column, Field, Session, SQLModel
 
-from .graph import graph
+from services.rfp_events import journal
+from .agents import metadata
+from .graph import graph, on_valid
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -49,8 +51,32 @@ class DepartmentSection(SQLModel, table=True):
 
 
 def run(ticket_id, attempt, path):
+    def notify(md):
+        try:
+            fields = metadata(md)
+
+            with Session(get_engine()) as db:
+                ticket = db.get(Ticket, ticket_id)
+
+                if ticket and ticket.attempt == attempt:
+                    journal.publish(ticket, fields)
+
+        except Exception:
+            logging.exception(
+                "RFP notification failed for %s",
+                ticket_id,
+            )
+
     try:
-        result = graph.invoke({"ticket_id": ticket_id, "path": str(ROOT / path)})
+        token = on_valid.set(notify)
+
+        try:
+            result = graph.invoke({
+                "ticket_id": ticket_id,
+                "path": str(ROOT / path),
+            })
+        finally:
+            on_valid.reset(token)
         with Session(get_engine()) as db:
             t = db.get(Ticket, ticket_id, with_for_update=True)
             if t.attempt != attempt or t.status != "analizando":
