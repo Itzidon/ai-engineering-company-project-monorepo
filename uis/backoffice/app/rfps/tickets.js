@@ -10,9 +10,222 @@ function add(parent,tag,text){
 export function mount(root) {
   let stopped=false, timer, version=0, lastId=null;
   root.replaceChildren();
+  root.classList.add("rfp-demo");
+
+  add(root,"style",`
+    .rfp-demo{color:#40261c}
+
+    .rfp-demo>a{
+      float:right;
+      font-size:14px
+    }
+
+    .rfp-demo>strong{
+      color:#963e1f;
+      letter-spacing:2px;
+      font-size:13px
+    }
+
+    .rfp-demo>h1{
+      font-size:clamp(26px,4vw,36px);
+      margin:8px 0
+    }
+
+    .rfp-demo .stats{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
+      gap:10px;
+      margin-top:8px
+    }
+
+    .rfp-demo .stats div{
+      padding:12px 16px;
+      background:white;
+      border:1px solid #e8d9cb;
+      border-radius:12px;
+      font-size:14px
+    }
+
+    .rfp-demo .stats b{
+      display:block;
+      color:#913b1e;
+      font-size:28px
+    }
+
+    .rfp-demo>form{
+      display:flex;
+      flex-wrap:wrap;
+      gap:12px;
+      align-items:center;
+      padding:16px;
+      border:2px dashed #bb9177;
+      border-radius:14px;
+      background:white
+    }
+
+    .rfp-demo>form input{
+      flex:1;
+      min-width:0;
+      max-width:100%
+    }
+
+    .rfp-demo button,
+    .rfp-demo input::file-selector-button{
+      background:#78351b;
+      color:white;
+      padding:8px 14px;
+      border:0;
+      border-radius:8px;
+      cursor:pointer
+    }
+
+    .rfp-demo button:hover{
+      filter:brightness(1.15)
+    }
+
+    .rfp-demo button:disabled{
+      opacity:.6;
+      cursor:wait
+    }
+
+    .rfp-demo section article small:first-child{
+      color:#843616;
+      font-weight:700
+    }
+
+    @media(prefers-reduced-motion:no-preference){
+      .rfp-demo section article{
+        animation:rfpArrival .35s ease-out
+      }
+    }
+
+    @keyframes rfpArrival{
+      from{
+        opacity:0;
+        transform:translateY(8px)
+      }
+    }
+  `);
+
+  add(root,"strong","BRASALAND");
   add(root,"a","← Incidencias").href="/incidents";
   add(root,"h1","Solicitudes de propuesta");
-  add(root,"p","Marketing · Camila Ospina · PDF con texto, máximo 10 MB");
+  root.style.margin="8px auto";
+
+  add(root,"small","Marketing · Últimas 20 solicitudes propias y firmas asignadas");
+
+  const stats=add(root,"div","");
+  stats.className="stats";
+
+  const phases={
+    analizando:"En análisis",
+    analisis_completo:"Análisis completo",
+    generando_borrador:"En redacción",
+    en_evaluación:"En evaluación",
+    needs_human_review:"En revisión",
+    esperando_aprobación:"Por aprobar",
+    terminado:"Finalizadas",
+    descartado:"Descartadas"
+  };
+
+  function summary(rows){
+    stats.replaceChildren();
+
+    function metric(label,n){
+      add(add(stats,"div",label),"b",n);
+    }
+
+    metric("Total visible",rows.length);
+
+    const counts=new Map();
+
+    for(const {status} of rows){
+      counts.set(status,(counts.get(status)||0)+1);
+    }
+
+    for(const [key,label] of Object.entries(phases)){
+      if(counts.has(key))
+        metric(label,counts.get(key));
+
+      counts.delete(key);
+    }
+
+    if(counts.size)
+      metric(
+        "Otros estados",
+        [...counts.values()].reduce((a,b)=>a+b,0)
+      );
+  }
+
+  add(root,"style",`
+    .rfp-demo>h1{
+      margin:2px 0;
+      font-size:30px
+    }
+
+    .rfp-demo .stats div{
+      padding:9px 15px
+    }
+
+    .rfp-demo .stats div:first-child{
+      background:#56291e;
+      color:white
+    }
+
+    .rfp-demo .stats div:first-child b{
+      color:#fff4de
+    }
+
+    .rfp-demo>section{
+      padding:14px 18px!important;
+      margin:14px 0!important
+    }
+
+    .rfp-demo>section>h2{
+      display:inline-block;
+      margin:0 12px 0 0!important
+    }
+
+    .rfp-demo>section article{
+      position:relative;
+      padding:12px 16px!important
+    }
+
+    .rfp-demo>section article p{
+      margin:0
+    }
+
+    .rfp-demo>section article p+p{
+      font-size:13px;
+      color:#70584d
+    }
+
+    .rfp-demo>section article details{
+      font-size:13px;
+      cursor:pointer
+    }
+
+    .rfp-demo>form{
+      padding:10px 14px
+    }
+
+    .rfp-demo>form input{
+      background:white;
+      color:#40261c
+    }
+
+    @media(min-width:700px){
+      .rfp-demo>section article{
+        padding-right:158px!important
+      }
+
+      .rfp-demo>section article button{
+        position:absolute;
+        right:14px;
+        top:8px
+      }
+    }
+  `);
   const panel=add(root,"section","");
   panel.style.cssText="background:#fff8f1;color:#482718;padding:20px;border:1px solid #ead7c6;border-radius:16px;margin:20px 0";
 
@@ -31,7 +244,7 @@ export function mount(root) {
 
     card.style.cssText="background:white;border-left:4px solid #ac4925;padding:16px;margin-top:14px;border-radius:10px;overflow-wrap:anywhere";
 
-    add(card,"small","NUEVA RFP · En análisis al recibirla");
+    add(card,"small","NUEVA SOLICITUD · ANÁLISIS INICIADO");
 
     const client=add(card,"h3",t.client_name || "Cliente pendiente");
 
@@ -41,7 +254,9 @@ export function mount(root) {
 
     add(card,"p",new Date(t.created_at).toLocaleString("es-ES"));
 
-    add(card,"small","Ticket: "+t.ticket_id);
+    const detail=add(card,"details","");
+    add(detail,"summary","Ver identificador");
+    add(detail,"code",t.ticket_id);
 
     const close=add(card,"button","Cerrar aviso");
 
@@ -72,6 +287,38 @@ export function mount(root) {
   const input=add(form,"input","");
   input.type="file"; input.accept=".pdf"; input.required=true;
   input.setAttribute("aria-label","Solicitud PDF");
+  const hint=add(form,"strong","Arrastra un PDF con texto · Máx. 10 MB");
+
+  form.prepend(hint);
+
+  form.ondragover=e=>{
+    e.preventDefault();
+    form.style.background="#ffeedc";
+  };
+
+  form.ondragleave=()=>{
+    form.style.background="";
+  };
+
+  form.ondrop=e=>{
+    e.preventDefault();
+    form.style.background="";
+
+    const files=e.dataTransfer.files;
+
+    if(
+      files.length!==1 ||
+      !files[0].name.toLowerCase().endsWith(".pdf") ||
+      files[0].size>10485760
+    ){
+      input.value="";
+      window.alert("Selecciona un solo PDF de hasta 10 MB.");
+      return;
+    }
+
+    input.files=files;
+  };
+
   const send=add(form,"button","Analizar PDF");
   send.style.cssText="background:#893317;color:white;padding:10px 20px;border-radius:8px;cursor:pointer";
   const alert=add(root,"p","");
@@ -90,7 +337,7 @@ export function mount(root) {
     const box=add(list,"article","");
     box.style.cssText="padding:18px;margin:16px 0;border:1px solid #b9b7ac;border-radius:12px;overflow-wrap:anywhere";
     const m=t.handoff?.metadata;
-    add(box,"h3",(m?.client_name||"Solicitud")+" · "+t.status);
+    add(box,"h3",(m?.client_name||"Solicitud")+" · "+(phases[t.status]||t.status));
     add(box,"small","Ticket "+t.ticket_id);
     if(!t.handoff?.approval && (t.error || t.reason))add(box,"p",t.error||t.reason);
     if(t.retryable)add(box,"button","Reintentar").onclick=()=>submit("/"+t.ticket_id+"/retry");
@@ -150,11 +397,12 @@ export function mount(root) {
       const [mine,queue]=await Promise.all([api(),api("/approval/inbox")]);
       const tickets=[...new Map([...mine,...queue].map(t=>[t.ticket_id,t])).values()];
       if(stopped||seq!==version)return;
+      summary(tickets);
       list.replaceChildren();
       if(!tickets.length)add(list,"p","Todavía no hay solicitudes.");
       tickets.forEach(card);
       const current=tickets.find(row=>row.ticket_id===lastId);
-      alert.textContent=current ? current.status+" · "+current.ticket_id : "";
+      alert.textContent=current ? (phases[current.status]||current.status) : "";
       if(tickets.some(t=>(t.status==="analizando"&&!t.retryable)||(["generando_borrador","en_evaluación"].includes(t.status)&&!t.handoff?.part3&&!t.retry_response)))timer=setTimeout(refresh,1800);
     }catch(e){if(!stopped){alert.textContent=e.message;timer=setTimeout(refresh,5000);}}
   }
