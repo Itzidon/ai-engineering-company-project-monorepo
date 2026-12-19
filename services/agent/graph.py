@@ -125,12 +125,12 @@ def after_answer(state):
     return END
 
 
-def build_graph(checkpointer=None):
+def build_graph(checkpointer=None, generation_node=None):
     graph = StateGraph(AgentState)
 
     graph.add_node("receive", receive_question)
     graph.add_node("retrieve", retrieve_node)
-    graph.add_node("generate", generate_node)
+    graph.add_node("generate", generation_node or generate_node)
     graph.add_node("invalid_question", invalid_question)
     graph.add_node("no_context", no_context_node)
 

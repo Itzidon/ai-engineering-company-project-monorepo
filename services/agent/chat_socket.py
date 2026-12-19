@@ -1,6 +1,7 @@
 """WebSocket del agente de soporte de Brasaland."""
 
 import asyncio
+from services.agent.chat_stream import manager
 import anyio
 from time import time
 
@@ -68,7 +69,7 @@ async def chat_socket(websocket: WebSocket, session_id: str):
                     handler = getattr(
                         websocket.app.state,
                         "chat_handler",
-                        None,
+                        manager.handle,
                     )
 
                     if handler is None:
