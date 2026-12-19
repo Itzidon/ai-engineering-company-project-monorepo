@@ -13,73 +13,60 @@ export function mount(root) {
   add(root,"a","← Incidencias").href="/incidents";
   add(root,"h1","Solicitudes de propuesta");
   add(root,"p","Marketing · Camila Ospina · PDF con texto, máximo 10 MB");
-  const live=add(root,"small","Conectando avisos…");
+  const panel=add(root,"section","");
+  panel.style.cssText="background:#fff8f1;color:#482718;padding:20px;border:1px solid #ead7c6;border-radius:16px;margin:20px 0";
 
-  live.style.cssText=
-    "display:block;color:#17633b;font-weight:600;margin:12px 0";
+  const title=add(panel,"h2","Centro de notificaciones");
+  title.style.cssText="font-size:20px;font-weight:700;margin-bottom:10px";
 
-  const warning=add(root,"p","");
-  warning.style.cssText="color:#a34809;font-weight:600";
+  const live=add(panel,"small","Conectando…");
+  live.setAttribute("role","status");
 
-  const notices=add(root,"div","");
+  const warning=add(panel,"p","");
+  const notices=add(panel,"div","");
   notices.setAttribute("aria-live","polite");
 
-  const unsubscribe=subscribe(
-    t=>{
-      const note=add(
-        notices,
-        "div",
-        ""
-      );
+  const unsubscribe=subscribe(t=>{
+    const card=add(notices,"article","");
 
-      note.style.cssText=
-        "background:#fff3d6;color:#633310;"+
-        "border-left:5px solid #bc560a;"+
-        "padding:16px;margin:12px 0;"+
-        "border-radius:8px;";
+    card.style.cssText="background:white;border-left:4px solid #ac4925;padding:16px;margin-top:14px;border-radius:10px;overflow-wrap:anywhere";
 
-      add(note,"strong","🔔 Nueva solicitud de propuesta");
+    add(card,"small","NUEVA RFP · En análisis al recibirla");
 
-      add(
-        note,
-        "p",
-        [
-          t.client_name,
-          t.location,
-          t.service_type
-        ].filter(Boolean).join(" · ")
-      );
+    const client=add(card,"h3",t.client_name || "Cliente pendiente");
 
-      add(
-        note,
-        "small",
-        "Ticket: "+t.ticket_id+
-        " · Estado inicial: "+t.status+
-        " · "+new Date(t.created_at).toLocaleString("es-ES")
-      );
+    client.style.cssText="font-size:21px;font-weight:700;margin:6px 0";
 
-      notices.prepend(note);
+    add(card,"p",[t.location,t.service_type].filter(Boolean).join(" · "));
 
-      if(notices.childElementCount>10){
-        notices.lastElementChild.remove();
-      }
-    },
+    add(card,"p",new Date(t.created_at).toLocaleString("es-ES"));
 
-    text=>{
-      live.textContent=text;
-      live.style.color=text.includes("en directo")
-        ? "#17633b"
-        : "#a34809";
-    },
+    add(card,"small","Ticket: "+t.ticket_id);
 
-    ()=>{
-      warning.textContent=
-        "Historial parcial tras la desconexión. "+
-        "Revisa los tickets recientes.";
+    const close=add(card,"button","Cerrar aviso");
 
-      refresh();
-    }
-  );
+    close.type="button";
+
+    close.style.cssText="display:block;margin-top:12px;background:#78351b;color:white;padding:7px 14px;border-radius:8px;cursor:pointer";
+
+    close.onclick=()=>card.remove();
+
+    notices.prepend(card);
+
+    if(notices.childElementCount>10)
+      notices.lastElementChild.remove();
+
+  },text=>{
+    const online=text.includes("en directo");
+
+    live.textContent="● "+text;
+
+    live.style.cssText="display:inline-block;padding:6px 12px;border-radius:20px;font-weight:600;"+(online?"background:#dcfce7;color:#166534":"background:#ffedd5;color:#853600");
+
+  },()=>{
+    warning.textContent="Historial parcial tras el corte. Revisa los tickets recientes.";
+    refresh();
+  });
 
   const form=add(root,"form","");
   const input=add(form,"input","");
