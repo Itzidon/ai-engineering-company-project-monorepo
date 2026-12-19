@@ -2,7 +2,30 @@ export function subscribe(notify, status, gap) {
   let cursor;
   let delay = 1000;
   let retry;
-  let watchdog;
+  const browser = globalThis.window;
+  let disconnected = false;
+  let recovering = false;
+
+  function offline() {
+    if (stopped || disconnected) return;
+
+    disconnected = recovering = true;
+
+    clearTimeout(retry);
+    active?.abort();
+
+    status("Sin conexión · Esperando red");
+  }
+
+  function online() {
+    if (stopped || !disconnected) return;
+
+    disconnected = false;
+    delay = 1000;
+
+    status("Reconectando…");
+    connect();
+  }
   let active;
   let stopped = false;
 
@@ -42,7 +65,7 @@ export function subscribe(notify, status, gap) {
   }
 
   async function connect() {
-    if (stopped) return;
+    if (stopped || disconnected) return;
 
     const token = localStorage.getItem("brasaland_token");
 
@@ -60,11 +83,13 @@ export function subscribe(notify, status, gap) {
       headers["Last-Event-ID"] = cursor;
     }
 
-    active = new AbortController();
+    let watchdog;
+    const controller = new AbortController();
+    active = controller;
 
     const arm = () => {
       clearTimeout(watchdog);
-      watchdog = setTimeout(() => active.abort(), 40000);
+      watchdog = setTimeout(() => controller.abort(), 40000);
     };
 
     arm();
@@ -74,10 +99,11 @@ export function subscribe(notify, status, gap) {
     try {
       const res = await fetch("/api/rfps/events", {
         headers,
-        signal: active.signal,
+        signal: controller.signal,
         cache: "no-store"
       });
 
+      if (controller.signal.aborted) return;
       if (res.status === 401 || res.status === 403) {
         status("Sesión no válida. Vuelve a iniciar sesión.");
         return;
@@ -95,12 +121,23 @@ export function subscribe(notify, status, gap) {
 
       let pending = "";
 
-      status("Avisos RFP en directo");
+      let first = true;
 
       while (!stopped) {
         const { value, done } = await reader.read();
 
+        if (controller.signal.aborted) break;
         if (done || stopped) break;
+
+        if (first) {
+          status(
+            recovering
+              ? "Conexión restablecida · Avisos RFP en directo"
+              : "Avisos RFP en directo"
+          );
+
+          first = recovering = false;
+        }
 
         arm();
 
@@ -117,12 +154,13 @@ export function subscribe(notify, status, gap) {
         }
       }
     } catch {
-      active.abort();
+      controller.abort();
     } finally {
       clearTimeout(watchdog);
     }
 
-    if (!stopped) {
+    if (!stopped && !disconnected && active === controller) {
+      recovering = true;
       status(
         "Conexión interrumpida. Reintentando en " +
         delay / 1000 +
@@ -134,12 +172,17 @@ export function subscribe(notify, status, gap) {
     }
   }
 
-  connect();
+  browser?.addEventListener("offline", offline);
+  browser?.addEventListener("online", online);
+
+  if (browser?.navigator?.onLine === false) offline();
+  else connect();
 
   return () => {
+    browser?.removeEventListener("offline", offline);
+    browser?.removeEventListener("online", online);
     stopped = true;
     active?.abort();
-    clearTimeout(watchdog);
     clearTimeout(retry);
   };
 }

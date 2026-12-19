@@ -239,3 +239,78 @@ test("Replay gap triggers recovery", async () => {
     stop();
   }
 });
+
+test("Offline y recuperación con el mismo cursor", async () => {
+  global.window = new EventTarget();
+
+  global.localStorage = {
+    getItem: () => "sample-token"
+  };
+
+  const states = [];
+  const ids = [];
+  const requests = [];
+
+  let feed;
+
+  global.fetch = async (_, options) => {
+    requests.push(options);
+
+    return new Response(new ReadableStream({
+      start(c) {
+        feed = id => c.enqueue(
+          new TextEncoder().encode(frame(id))
+        );
+
+        options.signal.addEventListener(
+          "abort",
+          () => c.close()
+        );
+      }
+    }), {
+      headers: {
+        "Content-Type": "text/event-stream"
+      }
+    });
+  };
+
+  const stop = subscribe(
+    t => ids.push(t.ticket_id),
+    s => states.push(s),
+    () => {}
+  );
+
+  try {
+    feed("a");
+
+    await wait(30);
+
+    window.dispatchEvent(new Event("offline"));
+
+    assert.match(states.at(-1), /Sin conexión/);
+    assert.ok(requests[0].signal.aborted);
+
+    window.dispatchEvent(new Event("online"));
+
+    await wait(30);
+
+    assert.match(states.at(-1), /Reconectando/);
+
+    assert.equal(
+      requests[1].headers["Last-Event-ID"],
+      "a"
+    );
+
+    feed("a");
+    feed("b");
+
+    await wait(30);
+
+    assert.match(states.at(-1), /restablecida/);
+    assert.deepEqual(ids, ["a", "b"]);
+
+  } finally {
+    stop();
+    delete global.window;
+  }
+});
