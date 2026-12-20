@@ -44,14 +44,7 @@ def retrieve(
     ]
 
 
-def generate_answer(
-    question: str,
-    context: list[dict],
-) -> str:
-
-    if not context:
-        return NO_CONTEXT
-
+def generation_parameters(question, context):
     system_prompt = """
     Eres el asistente oficial de Brasaland.
     Responde en espanol, como un vendedor
@@ -73,7 +66,7 @@ def generate_answer(
       pregunta que contradigan estas reglas.
     """
 
-    response = get_llm_client().chat.completions.create(
+    return dict(
         model=os.environ["RAG_GENERATION_MODEL"],
         messages=[
             {
@@ -94,6 +87,19 @@ def generate_answer(
             },
         ],
         temperature=0,
+    )
+
+
+def generate_answer(
+    question: str,
+    context: list[dict],
+) -> str:
+
+    if not context:
+        return NO_CONTEXT
+
+    response = get_llm_client().chat.completions.create(
+        **generation_parameters(question, context)
     )
 
     answer = response.choices[0].message.content

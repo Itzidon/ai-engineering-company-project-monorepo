@@ -215,7 +215,7 @@ export default function IncidentsPage() {
           Registra incidencias, consulta su estado y supervisa
           los restaurantes.
         </p>
-        <a href="/suppliers">Ir a proveedores</a>
+        <a href="/suppliers">Ir a proveedores</a> · <a href="/chat">Asistente de operaciones</a>
       </header>
 
       {notice && (

@@ -62,3 +62,9 @@ def agent_query(
 
     finally:
         backend_token.reset(marker)
+
+
+# Brasaland real-time manager support chat
+from services.agent.chat_socket import router as chat_router
+
+router.include_router(chat_router)
