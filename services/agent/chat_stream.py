@@ -1,6 +1,7 @@
 """Streaming del agente existente de Brasaland."""
 
 from contextlib import aclosing
+from services.agent.chat_followup import search_text
 
 from langgraph.config import get_stream_writer
 
@@ -17,6 +18,15 @@ async def streaming_node(state):
     writer = get_stream_writer()
 
     question = state["question"]
+    previous_topic = state.get("search_query")
+
+    if previous_topic and previous_topic != question:
+        question = (
+            f"Tema de la consulta anterior: {previous_topic}\n"
+            f"Petición actual del usuario: {question}\n"
+            "Responde a la petición actual utilizando únicamente "
+            "los documentos recuperados. Usa viñetas sin numerar."
+        )
 
     if state.get("pending_sources"):
         question = rag_question(question)
@@ -75,7 +85,11 @@ async def agent_stream(chat, text, token):
     try:
         async with aclosing(
             chat_graph.astream(
-                {"question": text, "answer": ""},
+                {
+                    "question": text,
+                    "search_query": search_text(chat.messages, text),
+                    "answer": "",
+                },
                 config=config,
                 stream_mode=["custom", "values"],
             )

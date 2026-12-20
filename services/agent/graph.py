@@ -44,6 +44,7 @@ from services.agent.routing import detect_sources, rag_question
 
 class AgentState(TypedDict, total=False):
     question: str
+    search_query: str
     context: list[dict]
     answer: str
     ticket_result: dict
@@ -91,7 +92,7 @@ def invalid_question(state: AgentState):
 @timed_node
 def retrieve_node(state: AgentState):
     context = retrieve(
-        rag_question(state["question"]) if state.get("pending_sources") else state["question"],
+        rag_question(state["question"]) if state.get("pending_sources") else (state.get("search_query") or state["question"]),
         k=5,
         min_score=float(os.getenv("RAG_MIN_SCORE", "0.45")),
     )
