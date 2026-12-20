@@ -112,3 +112,25 @@ async def chat_socket(websocket: WebSocket, session_id: str):
 
     except WebSocketDisconnect:
         return
+
+
+from fastapi import Depends
+from pydantic import BaseModel, Field
+from services.api.auth.security import get_current_user
+
+
+class CreateChatSession(BaseModel):
+    location_id: str = Field(min_length=1, max_length=100)
+
+
+@router.post("/sessions")
+def create_chat_session(
+    request: CreateChatSession,
+    user=Depends(get_current_user),
+):
+    conversation = sessions.create(
+        user_id=str(user["id"]),
+        location_id=request.location_id,
+    )
+
+    return conversation.session.model_dump(mode="json")
