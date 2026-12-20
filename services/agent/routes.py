@@ -3,7 +3,7 @@
 import logging
 
 from fastapi import APIRouter, HTTPException, Header
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from services.agent.auth_context import backend_token
 from services.agent.tracing import run_agent
@@ -17,7 +17,11 @@ router = APIRouter(
 
 
 class AgentRequest(BaseModel):
-    question: str
+    question: str = Field(
+        min_length=1,
+        max_length=2000,
+        pattern=r"\S",
+    )
 
 
 class AgentResponse(BaseModel):

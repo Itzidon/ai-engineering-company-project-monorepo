@@ -1,0 +1,6 @@
+=== BRASALAND - REDIS BEFORE HARDENING ===
+Date: 2026-12-20 19:50:23.651150+00:00
+Service: Redis
+Published ports: ['127.0.0.1:6379:6379']
+Networks: ['brasaland']
+STATUS: Host port mapping configured

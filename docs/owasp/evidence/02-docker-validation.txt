@@ -1,0 +1,11 @@
+=== BRASALAND - Docker validation ===
+=== Docker version ===
+Docker version 29.9.2-2, build a82e528901260c8df6073311379eac65f92db204
+=== Docker Compose version ===
+Docker Compose version v5.7.0
+=== Backend and frontend configuration ===
+PASS: Main Compose configuration
+=== MCP configuration ===
+PASS: MCP Compose configuration
+=== Python ===
+Python 3.12.16

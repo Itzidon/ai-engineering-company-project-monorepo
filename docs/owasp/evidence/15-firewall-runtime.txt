@@ -1,0 +1,11 @@
+=== BRASALAND - FIREWALL LAB VALIDATION ===
+Sun Dec 20 07:59:08 PM UTC 2026
+=== Active IPv4 firewall rules ===
+-P INPUT DROP
+-P FORWARD DROP
+-P OUTPUT ACCEPT
+-A INPUT -i lo -j ACCEPT
+-A INPUT -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+-A INPUT -s 192.0.2.0/24 -p tcp -m tcp --dport 22 -j ACCEPT
+-A INPUT -p tcp -m tcp --dport 443 -j ACCEPT
+PASS: Active IPv4 firewall rules verified

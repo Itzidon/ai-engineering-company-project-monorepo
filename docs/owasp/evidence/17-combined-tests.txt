@@ -1,0 +1,16 @@
+test_backend_internal_redis (test_hardening.TestSecurityHardening.test_backend_internal_redis) ... ok
+test_evidence_files (test_hardening.TestSecurityHardening.test_evidence_files) ... ok
+test_hardening_report (test_hardening.TestSecurityHardening.test_hardening_report) ... ok
+test_mcp_non_root (test_hardening.TestSecurityHardening.test_mcp_non_root) ... ok
+test_redis_internal_network (test_hardening.TestSecurityHardening.test_redis_internal_network) ... ok
+test_redis_no_published_ports (test_hardening.TestSecurityHardening.test_redis_no_published_ports) ... ok
+test_worker_internal_redis (test_hardening.TestSecurityHardening.test_worker_internal_redis) ... ok
+test_agent_read_only (test_mcp_permissions.TestMCPPermissions.test_agent_read_only) ... ok
+test_inventory_viewer (test_mcp_permissions.TestMCPPermissions.test_inventory_viewer) ... ok
+test_no_permissions (test_mcp_permissions.TestMCPPermissions.test_no_permissions) ... ok
+test_ticket_manager (test_mcp_permissions.TestMCPPermissions.test_ticket_manager) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.069s
+
+OK

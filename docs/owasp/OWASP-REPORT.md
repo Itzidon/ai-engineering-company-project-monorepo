@@ -1,0 +1,369 @@
+# Brasaland — OWASP Top 10 Security Assessment
+
+## 1. Executive Summary
+
+- Author: Itziar Dondiz
+- Company: Brasaland Digital
+- Framework: OWASP Top 10:2021
+- Environment: GitHub Codespaces and Docker
+- Assessment status: In progress
+
+This assessment covers the security of Brasaland's
+web applications, backend services and AI integrations
+across 14 restaurant locations in Colombia and Florida.
+
+## 2. Scope and responsibilities
+
+| Component | Responsible team |
+|---|---|
+| FastAPI backend | Backend Engineering |
+| Customer website | Frontend Engineering |
+| Backoffice | Frontend Engineering |
+| Manager support agent | AI Engineering |
+| RAG training assistant | AI Engineering |
+| MCP integrations | Platform Engineering |
+| SSE dashboard | Operations |
+| WebSocket chat | AI Engineering |
+| Supplier order pipeline | Procurement |
+| POS and Brasa Points | Backend Engineering |
+
+Components pending integration require additional
+verification before final approval.
+
+## 3. Assessment methodology
+
+- Configuration review.
+- Container runtime validation.
+- Automated regression tests.
+- Least privilege verification.
+- Network isolation validation.
+- Security evidence collection.
+
+## 4. OWASP Top 10 Assessment Matrix
+
+All categories are considered applicable for review.
+Pending items require additional evidence.
+
+| Category | Backend | Frontend | AI Agent |
+|---|---|---|---|
+| A01 Broken Access Control | Pending: role authorization | Pending: backoffice permissions | [Read-only agent scopes verified](evidence/16-mcp-permissions.txt). Runtime enforcement pending. |
+| A02 Cryptographic Failures | [Docker environment exclusion rules verified](evidence/18-build-protection.txt). Secret management pending. | Pending: HTTPS validation | [MCP build exclusion policy reviewed](evidence/18-build-protection.txt). LLM secret storage pending. |
+| A03 Injection | [Agent request validation verified](evidence/20-agent-validation-retry.txt). Injection review pending. | Pending: output encoding | Pending: prompt injection controls |
+| A04 Insecure Design | Pending: business authorization | Pending: confirmation workflows | Pending: human approval controls |
+| A05 Security Misconfiguration | [Redis isolation verified](evidence/11-redis-after.txt) | Pending: deployment configuration | [MCP non-root execution verified](evidence/08-mcp-service.txt) |
+| A06 Vulnerable and Outdated Components | [Python inventory](evidence/21-dependency-inventory.txt). Advisory review pending. | [Node inventory](evidence/21-dependency-inventory.txt). Advisory review pending. | [AI dependency inventory](evidence/21-dependency-inventory.txt). Advisory review pending. |
+| A07 Identification and Authentication Failures | Pending: session controls | Pending: session lifecycle | [HTTP 401 verified](evidence/09-mcp-authentication.txt) |
+| A08 Software and Data Integrity Failures | [Python lockfile consistency verified](evidence/22-dependency-consistency.txt). Artifact integrity pending. | [Frontend manifest consistency verified](evidence/22-dependency-consistency.txt). Build integrity pending. | Pending: RAG document integrity |
+| A09 Security Logging and Monitoring Failures | Pending: security event logging | Pending: error reporting | [Agent execution logging verified](evidence/23-agent-logging.txt). Tool-level monitoring pending. |
+| A10 Server-Side Request Forgery | Pending: outbound request policy | Pending: server-side requests | Pending: external tool destinations |
+
+## 5. Verified Security Improvements
+
+### SEC-001 — MCP Least Privilege
+
+- Category: A05.
+- Initial state: UID 0.
+- Remediation: USER 10001:10001.
+- Runtime verification: PASS.
+- Application initialization: PASS.
+- Severity: See section 13.
+
+[Before](evidence/04-mcp-before.txt)
+
+[After](evidence/05-mcp-after.txt)
+
+[Runtime verification](evidence/07-mcp-runtime-validation.txt)
+
+### SEC-002 — Redis Network Isolation
+
+- Category: A05.
+- Initial state: host loopback port mapping.
+- Remediation: removed host port publication.
+- Internal connectivity: PASS.
+- Published ports: None in isolated test.
+- Severity: See section 13.
+
+[Before](evidence/10-redis-before.txt)
+
+[After](evidence/11-redis-after.txt)
+
+
+### SEC-003 — Agent Trace Data Minimization
+
+Category: A09 — Security Logging and Monitoring.
+Source: services/agent/tracing.py
+
+#### Initial state
+
+Agent trace files persisted conversation content,
+creating a potential privacy risk.
+
+#### Remediation
+
+Implemented an explicit allowlist of operational
+metadata for JSON trace persistence.
+
+Preserved metadata:
+
+- Execution identifier.
+- Timestamp.
+- Execution status.
+- Duration.
+- Step count.
+- Exception type when applicable.
+
+Excluded content:
+
+- Customer questions.
+- Generated answers.
+- Intermediate node outputs.
+- Raw exception messages.
+
+#### Verification
+
+Five privacy regression tests passed using
+synthetic data and mocked agent execution.
+
+The application continues returning the expected
+answer in the tested execution path.
+
+Historical traces and other storage mechanisms
+remain outside this specific verification.
+
+#### Evidence
+
+- [Before](evidence/24-privacy-before.txt)
+- [After](evidence/25-privacy-after.txt)
+- [Regression tests](evidence/26-privacy-regression.txt)
+- [Test implementation](tests/test_trace_privacy.py)
+
+## 6. Server Hardening
+
+| Control | Laboratory result |
+|---|---|
+| Dedicated non-root user | Verified |
+| SSH root login configuration | Verified |
+| Directory permissions | Verified |
+| Access restrictions | Verified |
+| UFW policy simulation | Completed |
+| Active IPv4 firewall rules | Verified in temporary container |
+
+[Server hardening evidence](evidence/13-server-hardening.txt)
+
+[Firewall simulation](evidence/14-firewall-dry-run.txt)
+
+[Firewall runtime](evidence/15-firewall-runtime.txt)
+
+## 7. Automated Testing
+
+- Tests executed: 32.
+- Tests passed: 32.
+- Failures: 0.
+
+[Automated test results](evidence/26-privacy-regression.txt)
+
+
+### MCP Authorization Configuration — A01
+
+The OAuth client configuration was validated against
+infra/mcp/brasaland-realm.json.
+
+| Client | Configured permissions |
+|---|---|
+| brasaland-agent | incidents:read, inventory:read |
+| brasaland-ticket-manager | incidents:read, incidents:write |
+| brasaland-inventory-viewer | inventory:read |
+| brasaland-nobody | None |
+
+All four configuration tests passed.
+
+Runtime enforcement requires separate validation.
+
+[Permission tests](tests/test_mcp_permissions.py)
+
+[Permission evidence](evidence/16-mcp-permissions.txt)
+
+
+### Build Context Protection — A02
+
+Five configuration regression tests passed.
+
+Verified configuration:
+
+- Environment file exclusion rules.
+- Environment configuration variants.
+- Nested environment file exclusions.
+- Git metadata exclusion.
+- MCP default exclusion policy.
+
+These tests validate declared build rules.
+Runtime secret management, effective image contents
+and TLS enforcement require separate validation.
+
+[Test source](tests/test_build_protection.py)
+
+[Combined test results](evidence/18-build-protection.txt)
+
+
+### Input Validation — A03
+
+Component: FastAPI manager support agent.
+Endpoint: POST /agent/query
+Source: services/agent/routes.py
+
+Implemented controls:
+
+- Minimum question length of one character.
+- Maximum question length of 2000 characters.
+- Rejection of whitespace-only questions.
+- Mandatory question field.
+- Boundary value validation.
+
+Six additional regression tests passed.
+
+These controls validate request structure and length.
+Prompt injection protection requires separate evidence.
+
+[Test source](tests/test_agent_validation.py)
+
+[Combined results](evidence/20-agent-validation-retry.txt)
+
+
+### Dependency Management — A06 and A08
+
+The dependency inventory includes:
+
+- Python backend dependencies.
+- AI and MCP dependencies.
+- Customer website dependencies.
+- Backoffice dependencies.
+
+Verified controls:
+
+- Python lockfile consistency.
+- Website dependency declaration consistency.
+- Backoffice dependency declaration consistency.
+- Dependency inventory generation.
+
+Known vulnerability status, artifact provenance,
+build integrity and RAG document integrity require
+additional verification.
+
+[Dependency inventory](evidence/21-dependency-inventory.txt)
+
+[Consistency results](evidence/22-dependency-consistency.txt)
+
+
+### A09 — Security Logging and Monitoring
+
+Source: services/agent/tracing.py
+
+Five automated regression tests verified:
+
+- Execution identifiers.
+- Execution timestamps.
+- Execution duration.
+- Persistent JSON trace records.
+- Exception type and failure status recording.
+
+The tests use synthetic data and mocked agent
+execution to validate the actual tracing component.
+
+Privacy review:
+
+New JSON traces exclude conversation content.
+Historical records and retention policies require
+additional review.
+
+Centralized monitoring and security alerting
+have not been independently verified.
+
+[Test source](tests/test_agent_logging.py)
+
+[Execution evidence](evidence/23-agent-logging.txt)
+
+## 8. Limitations
+
+This assessment was performed in an isolated
+development environment.
+
+Production SSH access, persistent firewall enforcement,
+IPv6 controls and production network exposure have
+not been independently verified.
+
+## 9. Final Status
+
+Additional evidence and technical review are required
+before final security approval.
+
+## 10. References
+
+- https://owasp.org/Top10/2021/
+- https://owasp.org/www-project-top-ten/
+
+## 11. Security remediation summary
+
+- SEC-001: MCP non-root execution verified.
+- SEC-002: Redis network isolation verified in Docker.
+- SEC-003: Agent trace privacy verified with synthetic data.
+
+## 12. Evidence and reproducibility
+
+- [Evidence index](EVIDENCE-INDEX.md)
+- [Hardening report](hardening/container-hardening.md)
+- [Regression tests](evidence/26-privacy-regression.txt)
+- [Dependency inventory](evidence/21-dependency-inventory.txt)
+- [Dependency consistency](evidence/22-dependency-consistency.txt)
+
+Automated tests: 32 passed.
+
+Full OWASP assessment remains in progress.
+
+## 13. Risk assessment and remediation register
+
+### Assessment criteria
+
+Risk prioritization considers potential impact,
+exposure, existing controls and available evidence.
+
+Ratings are preliminary and limited to the
+observed development environment.
+
+| ID | Finding | Preliminary severity | Status |
+|---|---|---|---|
+| SEC-001 | MCP privileged execution | Medium | Remediated in Docker |
+| SEC-002 | Redis host port mapping | Low | Remediated in laboratory |
+| SEC-003 | Conversation content in JSON traces | Medium | Remediated for new traces |
+
+### SEC-001 — Risk justification
+
+Unnecessary privileged execution increases the
+potential impact of application incidents.
+The container now runs with UID 10001.
+
+### SEC-002 — Risk justification
+
+The original mapping was restricted to localhost.
+External exposure was not demonstrated.
+Removing the mapping reduces unnecessary access.
+
+### SEC-003 — Risk justification
+
+Conversation persistence may retain personal
+information beyond operational requirements.
+New JSON traces use an operational metadata
+allowlist. Historical retention remains pending.
+
+### Residual risk
+
+- Production deployment verification.
+- Persistent host firewall enforcement.
+- Historical log retention and protection.
+- Complete authorization and dependency review.
+- Human approval workflow verification.
+
+### Critical findings
+
+The current evidence does not establish two
+critical vulnerabilities. Final severity requires
+contextual assessment and technical review.

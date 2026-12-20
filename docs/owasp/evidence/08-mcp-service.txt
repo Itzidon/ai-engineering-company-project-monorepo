@@ -1,0 +1,13 @@
+=== BRASALAND - MCP SERVICE VALIDATION ===
+Sun Dec 20 07:48:28 PM UTC 2026
+time="2026-12-20T19:48:29Z" level=warning msg="Found orphan containers (ai-engineering-company-project-monorepo-qdrant-1, ai-engineering-company-project-monorepo-backend-1, ai-engineering-company-project-monorepo-interfaces-1) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container ai-engineering-company-project-monorepo-mcp-issuer-1 Running 
+ Container ai-engineering-company-project-monorepo-mcp-1 Creating 
+ Container ai-engineering-company-project-monorepo-mcp-1 Created 
+ Container ai-engineering-company-project-monorepo-mcp-1 Starting 
+ Container ai-engineering-company-project-monorepo-mcp-1 Started 
+NAME                                                   IMAGE                              COMMAND                  SERVICE      CREATED          STATUS          PORTS
+ai-engineering-company-project-monorepo-mcp-1          brasaland-mcp:dev                  "uvicorn mcps.brasal…"   mcp          10 seconds ago   Up 10 seconds   
+ai-engineering-company-project-monorepo-mcp-issuer-1   quay.io/keycloak/keycloak:26.8.2   "/opt/keycloak/bin/k…"   mcp-issuer   6 minutes ago    Up 6 minutes    8443/tcp, 9000/tcp, 127.0.0.1:8180->8080/tcp
+=== Runtime identity ===
+uid=10001 gid=10001 groups=10001

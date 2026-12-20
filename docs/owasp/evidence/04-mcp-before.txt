@@ -1,0 +1,375 @@
+=== BRASALAND - MCP BEFORE HARDENING ===
+Sun Dec 20 07:31:43 PM UTC 2026
+=== Docker Engine ===
+24.0.9-2
+=== Build MCP ===
+ Image brasaland-mcp:dev Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 585B done
+#1 DONE 0.0s
+
+#2 [internal] load .dockerignore
+#2 transferring context:
+#2 transferring context: 161B 0.1s done
+#2 DONE 0.2s
+
+#3 [internal] load build definition from Dockerfile
+#3 transferring dockerfile: 695B 0.0s done
+#3 DONE 0.2s
+
+#4 [internal] load metadata for docker.io/library/python:3.12-slim
+#4 ...
+
+#5 [auth] astral-sh/uv:pull token for ghcr.io
+#5 DONE 0.0s
+
+#6 [auth] library/python:pull token for registry-1.docker.io
+#6 DONE 0.0s
+
+#7 [internal] load metadata for ghcr.io/astral-sh/uv:0.13.7
+#7 DONE 0.8s
+
+#4 [internal] load metadata for docker.io/library/python:3.12-slim
+#4 DONE 1.2s
+
+#8 FROM ghcr.io/astral-sh/uv:0.13.7@sha256:96f40d3904aad8d0bd010539001d36c8e2188b981e1334471a90c4a1d93bb490
+#8 DONE 0.0s
+
+#9 [internal] load build context
+#9 ...
+
+#10 [stage-0 1/8] FROM docker.io/library/python:3.12-slim@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14
+#10 resolve docker.io/library/python:3.12-slim@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14 0.3s done
+#10 DONE 0.3s
+
+#9 [internal] load build context
+#9 ...
+
+#8 FROM ghcr.io/astral-sh/uv:0.13.7@sha256:96f40d3904aad8d0bd010539001d36c8e2188b981e1334471a90c4a1d93bb490
+#8 CACHED
+
+#9 [internal] load build context
+#9 transferring context: 1.44MB 0.5s done
+#9 DONE 0.5s
+
+#10 [stage-0 1/8] FROM docker.io/library/python:3.12-slim@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14
+#10 sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14 10.37kB / 10.37kB done
+#10 sha256:c0f2c86bffc717a7b42cb53ff6022ff5f51f25f355ef496fca4b06b316e78fcd 1.75kB / 1.75kB done
+#10 sha256:723f5e668f1236dad0dddf33cafd94cf6761ae91d42885cc04213133fb41d6d9 5.66kB / 5.66kB done
+#10 sha256:95e67d9a68c49a4851abf3fb57c4ce47e2062edebb16dd0a4bd711b40f37a13b 29.93MB / 29.93MB 0.3s
+#10 sha256:a60f705b6f2be224b2b7e953f0ca53465e9738ff1e549a65b77864c3252bdfcd 1.25MB / 1.25MB 0.2s done
+#10 sha256:00bfd61f23e6dc859d54b11457108667a7c8e9714bb6d694d7b09b95d9da4964 12.13MB / 12.13MB 0.3s
+#10 sha256:7e491ac8ab84d7386bdafa69ec97ad3503f4e0f958386f3b4174afb4d3ed9158 248B / 248B 0.3s
+#10 sha256:95e67d9a68c49a4851abf3fb57c4ce47e2062edebb16dd0a4bd711b40f37a13b 29.93MB / 29.93MB 0.6s done
+#10 sha256:7e491ac8ab84d7386bdafa69ec97ad3503f4e0f958386f3b4174afb4d3ed9158 248B / 248B 0.6s done
+#10 sha256:00bfd61f23e6dc859d54b11457108667a7c8e9714bb6d694d7b09b95d9da4964 12.13MB / 12.13MB 0.7s done
+#10 extracting sha256:95e67d9a68c49a4851abf3fb57c4ce47e2062edebb16dd0a4bd711b40f37a13b 0.1s
+#10 extracting sha256:95e67d9a68c49a4851abf3fb57c4ce47e2062edebb16dd0a4bd711b40f37a13b 0.9s done
+#10 extracting sha256:a60f705b6f2be224b2b7e953f0ca53465e9738ff1e549a65b77864c3252bdfcd
+#10 extracting sha256:a60f705b6f2be224b2b7e953f0ca53465e9738ff1e549a65b77864c3252bdfcd 0.1s done
+#10 extracting sha256:00bfd61f23e6dc859d54b11457108667a7c8e9714bb6d694d7b09b95d9da4964
+#10 extracting sha256:00bfd61f23e6dc859d54b11457108667a7c8e9714bb6d694d7b09b95d9da4964 0.5s done
+#10 extracting sha256:7e491ac8ab84d7386bdafa69ec97ad3503f4e0f958386f3b4174afb4d3ed9158
+#10 extracting sha256:7e491ac8ab84d7386bdafa69ec97ad3503f4e0f958386f3b4174afb4d3ed9158 done
+#10 DONE 4.8s
+
+#11 [stage-0 2/8] COPY --from=ghcr.io/astral-sh/uv:0.13.7 /uv /usr/local/bin/uv
+#11 DONE 3.3s
+
+#12 [stage-0 3/8] WORKDIR /app
+#12 DONE 0.0s
+
+#13 [stage-0 4/8] COPY pyproject.toml uv.lock ./
+#13 DONE 0.1s
+
+#14 [stage-0 5/8] RUN uv sync --locked --no-dev --no-install-project
+#14 1.316 Using CPython 3.12.16 interpreter at: /usr/local/bin/python3
+#14 1.316 Creating virtual environment at: .venv
+#14 1.326 Resolved 220 packages in 2ms
+#14 1.420 Downloading cryptography (4.5MiB)
+#14 1.421 Downloading beartype (1.5MiB)
+#14 1.422 Downloading pygments (1.2MiB)
+#14 1.422 Downloading fonttools (6.4MiB)
+#14 1.424 Downloading psycopg2-binary (4.1MiB)
+#14 1.424 Downloading zstandard (5.3MiB)
+#14 1.424 Downloading scipy (33.7MiB)
+#14 1.424 Downloading matplotlib (9.4MiB)
+#14 1.424 Downloading pillow (6.8MiB)
+#14 1.440 Downloading numpy (16.0MiB)
+#14 1.442 Downloading pydantic-core (2.1MiB)
+#14 1.443 Downloading prefect (6.7MiB)
+#14 1.445 Downloading scikit-learn (8.7MiB)
+#14 1.445 Downloading psycopg-binary (5.1MiB)
+#14 1.448 Downloading kiwisolver (1.4MiB)
+#14 1.450 Downloading burner-redis (1.3MiB)
+#14 1.450 Downloading langsmith (1.1MiB)
+#14 1.450 Downloading apprise (2.6MiB)
+#14 1.451 Downloading uvloop (4.3MiB)
+#14 1.452 Downloading openai (2.4MiB)
+#14 1.454 Downloading sqlalchemy (4.5MiB)
+#14 1.454 Downloading grpcio (7.0MiB)
+#14 1.454 Downloading statsmodels (11.5MiB)
+#14 1.456 Downloading asyncpg (3.6MiB)
+#14 1.465 Downloading pandas (11.5MiB)
+#14 3.199  Downloaded langsmith
+#14 3.362  Downloaded burner-redis
+#14 3.363  Downloaded pygments
+#14 3.368  Downloaded kiwisolver
+#14 3.476  Downloaded beartype
+#14 4.254  Downloaded pydantic-core
+#14 4.486  Downloaded apprise
+#14 5.270  Downloaded asyncpg
+#14 5.596  Downloaded psycopg2-binary
+#14 5.638  Downloaded sqlalchemy
+#14 5.642  Downloaded uvloop
+#14 5.733  Downloaded cryptography
+#14 6.001  Downloaded openai
+#14 6.386  Downloaded zstandard
+#14 6.589  Downloaded fonttools
+#14 6.828  Downloaded pillow
+#14 7.267  Downloaded prefect
+#14 7.276  Downloaded grpcio
+#14 7.307  Downloaded psycopg-binary
+#14 7.742  Downloaded matplotlib
+#14 8.193  Downloaded scikit-learn
+#14 9.004  Downloaded numpy
+#14 9.062  Downloaded statsmodels
+#14 9.263  Downloaded pandas
+#14 10.49  Downloaded scipy
+#14 10.49 Prepared 204 packages in 9.15s
+#14 13.15 Installed 204 packages in 2.65s
+#14 13.15  + aiofile==3.12.3
+#14 13.15  + aiosqlite==0.22.1
+#14 13.15  + alembic==1.20.1
+#14 13.15  + amplitude-analytics==1.3.0
+#14 13.15  + amqp==5.4.2
+#14 13.15  + annotated-doc==0.0.5
+#14 13.15  + annotated-types==0.8.0
+#14 13.15  + anyio==4.15.1
+#14 13.15  + apprise==2.3.0
+#14 13.15  + asgi-lifespan==2.1.0
+#14 13.15  + asyncpg==0.32.0
+#14 13.15  + attrs==26.1.0
+#14 13.15  + authlib==1.9.11
+#14 13.15  + bcrypt==5.0.0
+#14 13.15  + beartype==0.23.1
+#14 13.15  + billiard==4.3.2
+#14 13.15  + burner-redis==0.1.7
+#14 13.15  + cachetools==8.0.4
+#14 13.15  + caio==0.12.10
+#14 13.15  + celery==5.7.0
+#14 13.15  + certifi==2026.11.20
+#14 13.15  + cffi==2.1.1
+#14 13.15  + charset-normalizer==3.5.2
+#14 13.15  + click==8.5.0
+#14 13.15  + click-didyoumean==0.3.1
+#14 13.15  + click-plugins==1.1.1.2
+#14 13.15  + click-repl==0.4.1
+#14 13.15  + cloudpickle==3.1.3
+#14 13.15  + colorama==0.4.6
+#14 13.15  + contourpy==1.4.0
+#14 13.15  + coolname==5.0.0
+#14 13.15  + cronsim==2.9
+#14 13.15  + cryptography==50.0.2
+#14 13.15  + cycler==0.12.1
+#14 13.15  + cyclopts==5.5.3
+#14 13.15  + dateparser==1.5.1
+#14 13.15  + distro==1.9.0
+#14 13.15  + dnspython==2.9.0
+#14 13.15  + docker==7.2.0
+#14 13.15  + docstring-parser==0.18.0
+#14 13.15  + ecdsa==0.19.2
+#14 13.15  + email-validator==2.3.0
+#14 13.15  + exceptiongroup==1.3.2
+#14 13.15  + fastapi==0.143.0
+#14 13.15  + fastmcp==3.4.13
+#14 13.15  + fastmcp-slim==3.4.13
+#14 13.15  + flower==2.2.0
+#14 13.15  + fonttools==4.69.1
+#14 13.15  + formulaic==1.2.2
+#14 13.15  + fsspec==2026.9.0
+#14 13.15  + graphviz==0.21
+#14 13.15  + greenlet==3.5.6
+#14 13.15  + griffe==2.4.1
+#14 13.15  + griffecli==2.4.1
+#14 13.15  + griffelib==2.4.1
+#14 13.15  + grpcio==1.86.0
+#14 13.15  + h11==0.16.0
+#14 13.15  + h2==4.4.1
+#14 13.15  + hpack==4.2.0
+#14 13.15  + httpcore==1.0.9
+#14 13.15  + httpcore2==2.18.1
+#14 13.15  + httptools==0.9.0
+#14 13.15  + httpx==0.28.1
+#14 13.15  + httpx-sse==0.4.3
+#14 13.15  + httpx2==2.18.1
+#14 13.15  + humanize==4.17.0
+#14 13.15  + hyperframe==6.1.0
+#14 13.15  + idna==3.20
+#14 13.15  + interface-meta==2.0.1
+#14 13.15  + jaraco-classes==3.4.0
+#14 13.15  + jaraco-context==6.1.2
+#14 13.15  + jaraco-functools==4.6.0
+#14 13.15  + jeepney==0.9.0
+#14 13.15  + jinja2==3.1.6
+#14 13.15  + jinja2-humanize-extension==0.4.1
+#14 13.15  + jiter==0.19.0
+#14 13.15  + joblib==1.6.0
+#14 13.15  + joserfc==1.8.0
+#14 13.15  + jsonpatch==1.48
+#14 13.15  + jsonpointer==3.12
+#14 13.15  + jsonref==1.1.0
+#14 13.15  + jsonschema==4.26.0
+#14 13.15  + jsonschema-path==0.5.0
+#14 13.15  + jsonschema-specifications==2025.9.1
+#14 13.15  + keyring==25.7.0
+#14 13.15  + kiwisolver==1.5.1
+#14 13.15  + kombu==5.7.0
+#14 13.15  + langchain-core==1.9.2
+#14 13.15  + langchain-mcp-adapters==0.3.1
+#14 13.15  + langchain-protocol==0.0.22
+#14 13.15  + langgraph==1.2.25
+#14 13.15  + langgraph-checkpoint==4.3.2
+#14 13.15  + langgraph-checkpoint-sqlite==3.1.3
+#14 13.15  + langgraph-prebuilt==1.1.3
+#14 13.15  + langgraph-sdk==0.4.14
+#14 13.15  + langsmith==0.16.10
+#14 13.15  + libpass==1.9.3
+#14 13.15  + mako==1.4.3
+#14 13.15  + markdown==3.11.4
+#14 13.15  + markdown-it-py==4.3.0
+#14 13.15  + markupsafe==3.0.4
+#14 13.15  + matplotlib==3.11.2
+#14 13.15  + mcp==1.30.0
+#14 13.15  + mcpauth==0.2.0b1
+#14 13.15  + mdurl==0.1.2
+#14 13.15  + more-itertools==11.2.1
+#14 13.15  + narwhals==2.30.0
+#14 13.15  + numpy==2.5.4
+#14 13.15  + oauthlib==4.0.1
+#14 13.15  + openai==3.66.0
+#14 13.15  + openapi-pydantic==0.6.0
+#14 13.15  + opentelemetry-api==1.46.1
+#14 13.15  + orjson==3.13.0
+#14 13.15  + ormsgpack==1.13.1
+#14 13.15  + packaging==26.3
+#14 13.15  + pandas==3.1.1
+#14 13.15  + pathable==0.6.0
+#14 13.15  + pathspec==1.1.1
+#14 13.15  + patsy==1.0.3
+#14 13.15  + pendulum==3.3.0
+#14 13.15  + pillow==13.0.0
+#14 13.15  + platformdirs==4.14.9
+#14 13.15  + pluggy==1.6.0
+#14 13.15  + portalocker==4.4.2
+#14 13.15  + prefect==3.9.5
+#14 13.15  + prometheus-client==0.26.0
+#14 13.15  + prompt-toolkit==3.0.53
+#14 13.15  + protobuf==7.36.2
+#14 13.15  + psycopg==3.3.7
+#14 13.15  + psycopg-binary==3.3.7
+#14 13.15  + psycopg2-binary==2.9.13
+#14 13.15  + py-key-value-aio==0.4.6
+#14 13.15  + pyasn1==0.6.4
+#14 13.15  + pycparser==3.11
+#14 13.15  + pydantic==2.14.1
+#14 13.15  + pydantic-core==2.50.1
+#14 13.15  + pydantic-extra-types==2.11.1
+#14 13.15  + pydantic-settings==2.16.3
+#14 13.15  + pydocket==0.33.1
+#14 13.15  + pygments==2.21.0
+#14 13.15  + pyjwt==2.15.1
+#14 13.15  + pyparsing==3.3.3
+#14 13.15  + pyperclip==1.11.0
+#14 13.15  + python-dateutil==2.9.0.post0
+#14 13.15  + python-dotenv==1.2.4
+#14 13.15  + python-jose==3.5.0
+#14 13.15  + python-json-logger==4.2.0
+#14 13.15  + python-multipart==0.0.32
+#14 13.15  + python-slugify==9.1.3
+#14 13.15  + pytz==2026.6
+#14 13.15  + pyyaml==6.0.3
+#14 13.15  + qdrant-client==1.20.0
+#14 13.15  + readchar==4.2.2
+#14 13.15  + redis==8.2.0
+#14 13.15  + referencing==0.37.0
+#14 13.15  + regex==2026.11.30
+#14 13.15  + requests==2.34.2
+#14 13.15  + requests-oauthlib==2.0.0
+#14 13.15  + requests-toolbelt==1.0.0
+#14 13.15  + resend==2.49.1
+#14 13.15  + rfc3339-validator==0.1.4
+#14 13.15  + rich==15.0.0
+#14 13.15  + rich-rst==2.2.0
+#14 13.15  + rpds-py==2026.9.1
+#14 13.15  + rsa==4.9.1
+#14 13.15  + ruamel-yaml==0.19.1
+#14 13.15  + scikit-learn==1.9.1
+#14 13.15  + scipy==1.18.1
+#14 13.15  + secretstorage==3.5.0
+#14 13.15  + semver==3.2.0
+#14 13.15  + shellingham==1.5.4
+#14 13.15  + six==1.17.0
+#14 13.15  + sniffio==1.3.1
+#14 13.15  + sqlalchemy==2.1.6
+#14 13.15  + sqlite-vec==0.1.9
+#14 13.15  + sqlmodel==0.0.48
+#14 13.15  + sse-starlette==3.7.1
+#14 13.15  + starlette==1.8.0
+#14 13.15  + statsmodels==0.15.0
+#14 13.15  + tenacity==9.2.1
+#14 13.15  + text-unidecode==1.3
+#14 13.15  + threadpoolctl==3.8.0
+#14 13.15  + tinydb==4.9.0
+#14 13.15  + toml==0.10.2
+#14 13.15  + tornado==6.6.2
+#14 13.15  + truststore==0.10.5
+#14 13.15  + typer==0.29.3
+#14 13.15  + typing-extensions==4.16.0
+#14 13.15  + typing-inspection==0.4.4
+#14 13.15  + tzdata==2026.6
+#14 13.15  + tzlocal==5.4.5
+#14 13.15  + uncalled-for==0.6.3
+#14 13.15  + urllib3==2.8.0
+#14 13.15  + uuid-utils==0.20.0
+#14 13.15  + uvicorn==0.54.0
+#14 13.15  + uvloop==0.23.0
+#14 13.15  + vine==5.1.0
+#14 13.15  + watchfiles==1.3.0
+#14 13.15  + wcwidth==0.9.6
+#14 13.15  + websockets==17.2
+#14 13.15  + whenever==0.11.0
+#14 13.15  + wrapt==2.5.2
+#14 13.15  + xxhash==4.1.0
+#14 13.15  + zstandard==0.26.0
+#14 DONE 17.2s
+
+#15 [stage-0 6/8] COPY mcps/ ./mcps/
+#15 DONE 0.4s
+
+#16 [stage-0 7/8] COPY services/ ./services/
+#16 DONE 0.3s
+
+#17 [stage-0 8/8] COPY packages/ ./packages/
+#17 DONE 0.1s
+
+#18 exporting to image
+#18 exporting layers
+#18 exporting layers 34.0s done
+#18 writing image sha256:f6ce47c3fcb99ec39ed9e320eb74e68b0420a062e38e80e4ff9d499f8713d155 0.0s done
+#18 naming to docker.io/library/brasaland-mcp:dev
+#18 naming to docker.io/library/brasaland-mcp:dev done
+#18 DONE 34.0s
+
+#19 resolving provenance for metadata file
+#19 DONE 0.1s
+ Image brasaland-mcp:dev Built 
+=== MCP container identity ===
+time="2026-12-20T19:32:47Z" level=warning msg="Found orphan containers (ai-engineering-company-project-monorepo-qdrant-1, ai-engineering-company-project-monorepo-backend-1, ai-engineering-company-project-monorepo-interfaces-1) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Volume ai-engineering-company-project-monorepo_mcp_keycloak_data Creating 
+ Volume ai-engineering-company-project-monorepo_mcp_keycloak_data Creating 
+ Volume ai-engineering-company-project-monorepo_mcp_keycloak_data Created 
+ Volume ai-engineering-company-project-monorepo_mcp_keycloak_data Created 
+ Container ai-engineering-company-project-monorepo-mcp-run-0673596105cb Creating 
+ Container ai-engineering-company-project-monorepo-mcp-run-0673596105cb Created 
+uid=0(root) gid=0(root) groups=0(root)
