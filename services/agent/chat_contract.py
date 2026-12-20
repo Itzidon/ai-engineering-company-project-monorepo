@@ -25,7 +25,7 @@ class ChatMessage(Contract):
     message_id: str
     role: Literal["user", "assistant"]
     content: str
-    status: Literal["streaming", "completed", "interrupted"]
+    status: Literal["streaming", "completed", "interrupted", "failed"]
 
 
 class SessionData(Contract):

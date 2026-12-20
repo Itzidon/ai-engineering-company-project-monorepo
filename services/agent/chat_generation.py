@@ -70,15 +70,8 @@ class GenerationManager:
 
         except Exception:
             logger.exception("Error durante la generación")
-            message.status = "interrupted"
-            chat.session.status = "interrupted"
-
-            await self.emit(
-                sid,
-                "generation_interrupted",
-                message_id=message.message_id,
-                status="interrupted",
-            )
+            message.status = "failed"
+            await broker.publish(sid, chat.snapshot())
 
         finally:
             if self.tasks.get(sid) is asyncio.current_task():

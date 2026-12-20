@@ -7,13 +7,13 @@ type Message = {
   message_id: string;
   role: "user" | "assistant";
   content: string;
-  status: "streaming" | "completed" | "interrupted";
+  status: "streaming" | "completed" | "interrupted" | "failed";
 };
 
 const suggestions = [
-  "¿Cómo gestiono una incidencia operativa?",
-  "¿Qué procedimientos de calidad debo seguir?",
-  "¿Cómo puedo consultar el inventario?",
+  "¿Cómo registro el desperdicio al cerrar el turno?",
+  "¿Qué categorías de desperdicio existen?",
+  "¿Qué indica la guía de alérgenos?",
 ];
 
 
@@ -25,7 +25,14 @@ function formatMessage(content: string) {
       clean.replace(/\*/g, "").trim()
     );
 
-    const parts = clean.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g);
+    const display = source
+      ? clean.replace(/\bwaste-protocol\b/gi,
+          "Protocolo de control de desperdicio")
+        .replace(/\bmenu-allergens\b/gi,
+          "Guía de alérgenos del menú")
+      : clean;
+
+    const parts = display.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g);
 
     return (
       <div
@@ -76,6 +83,18 @@ function formatMessage(content: string) {
 
 export default function ChatPage() {
   const [messages, setMessages] = useState<Message[]>([]);
+  const [copied, setCopied] = useState("");
+
+  async function copyAnswer(message: Message) {
+    try {
+      await navigator.clipboard.writeText(message.content);
+      setCopied(message.message_id);
+      setTimeout(() => setCopied(""), 2000);
+    } catch {
+      setError("Selecciona el texto y pulsa Ctrl+C para copiarlo.");
+    }
+  }
+
   const [input, setInput] = useState("");
   const [connected, setConnected] = useState(false);
   const [status, setStatus] = useState("Conectando…");
@@ -332,7 +351,7 @@ export default function ChatPage() {
           </h1>
 
           <p className={styles.subtitle}>
-            Inteligencia artificial · Soporte a gerentes
+            <a className={styles.link} href="/incidents">Incidencias</a> · Asistente IA para gerentes
           </p>
         </div>
 
@@ -409,6 +428,26 @@ export default function ChatPage() {
                     "Consultando la base de conocimiento…"}
                   <span className={styles.cursor} />
                 </>
+              )}
+
+              {message.status === "failed" && (
+                <div role="alert" className={styles.interrupted}>
+                  No se pudo completar la respuesta.
+                  Vuelve a enviar tu consulta.
+                </div>
+              )}
+
+              {message.role === "assistant" &&
+                message.status === "completed" && (
+                <button
+                  className={styles.copy}
+                  type="button"
+                  onClick={() => copyAnswer(message)}
+                >
+                  {copied === message.message_id
+                    ? "Copiado ✓"
+                    : "Copiar respuesta"}
+                </button>
               )}
 
               {message.status === "interrupted" && (

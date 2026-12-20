@@ -364,3 +364,37 @@
   .assistant, .user { max-width: 96%; }
   .composer { padding: 12px; }
 }
+
+
+.link {
+  color: #78391f;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+.copy {
+  display: block;
+  margin-top: 14px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid #e4d6ca;
+  background: #ffffff;
+  color: #78391f;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  transition: background 0.2s ease;
+}
+
+.copy:hover {
+  background: #f3e7dc;
+}
+
+.copy:focus-visible {
+  outline: 2px solid #984522;
+  outline-offset: 3px;
+}

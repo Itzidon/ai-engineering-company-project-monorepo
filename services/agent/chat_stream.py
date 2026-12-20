@@ -1,10 +1,10 @@
 """Streaming del agente existente de Brasaland."""
 
-import re
 from contextlib import aclosing
 
 from langgraph.config import get_stream_writer
 
+from services.agent.chat_numbers import NUMBER, validated_chunk
 from services.agent.graph import build_graph
 from services.agent.chat_model import stream_model
 from services.agent.auth_context import backend_token
@@ -27,32 +27,28 @@ async def streaming_node(state):
         return {"answer": NO_CONTEXT}
 
     answer = ""
-    numeric_pending = False
+    pending = ""
+    allowed = set(NUMBER.findall(
+        " ".join(item["text"] for item in context)
+    ))
 
-    async with aclosing(
-        stream_model(question, context)
-    ) as stream:
+    async with aclosing(stream_model(question, context)) as stream:
         async for chunk in stream:
             answer += chunk
 
-            if re.search(r"\d", chunk):
-                numeric_pending = True
+            result = validated_chunk(pending, chunk, allowed)
 
-            if not numeric_pending and not state.get("pending_sources"):
-                writer({"token": chunk})
+            if result is None:
+                return {"answer": NO_CONTEXT}
 
-    numbers = r"\d+(?:[.,]\d+)*"
+            ready, pending = result
 
-    source_numbers = set(
-        re.findall(
-            numbers,
-            " ".join(item["text"] for item in context),
-        )
-    )
+            if ready and not state.get("pending_sources"):
+                writer({"token": ready})
 
-    answer_numbers = set(re.findall(numbers, answer))
-
-    if not answer.strip() or not answer_numbers.issubset(source_numbers):
+    if not answer.strip() or validated_chunk(
+        pending, "", allowed, final=True
+    ) is None:
         return {"answer": NO_CONTEXT}
 
     return {"answer": answer}
