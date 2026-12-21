@@ -62,9 +62,24 @@ def run_agent(question: str):
     finally:
         path = TRACE_DIR / f"{run_id}.json"
 
+        # Privacy: persist operational metadata only.
+        safe_trace = {
+            key: trace[key]
+            for key in (
+                "run_id",
+                "timestamp",
+                "status",
+                "total_duration_ms",
+                "error",
+            )
+            if key in trace
+        }
+
+        safe_trace["step_count"] = len(trace.get("steps", []))
+
         path.write_text(
             json.dumps(
-                trace,
+                safe_trace,
                 ensure_ascii=False,
                 indent=2,
             ),

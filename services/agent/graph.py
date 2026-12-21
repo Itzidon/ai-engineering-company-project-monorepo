@@ -41,6 +41,7 @@ from services.agent.combined_nodes import (
     combined_response,
 )
 from services.agent.routing import detect_sources, rag_question
+from services.agent.decision_audit import audit_decision
 
 class AgentState(TypedDict, total=False):
     question: str
@@ -73,14 +74,14 @@ def receive_question(state: AgentState):
 
 def route_question(state: AgentState):
     if not state["question"]:
-        return "invalid_question"
+        return audit_decision("invalid_question")
     if len(detect_sources(state["question"])) > 1:
-        return "prepare_sources"
+        return audit_decision("prepare_sources")
     if extract_ticket_id(state["question"]) is not None:
-        return "ticket_lookup"
+        return audit_decision("ticket_lookup")
     if extract_product(state["question"]) is not None:
-        return "inventory_lookup"
-    return "retrieve"
+        return audit_decision("inventory_lookup")
+    return audit_decision("retrieve")
 
 
 @timed_node
