@@ -8,9 +8,51 @@
 - Environment: GitHub Codespaces and Docker
 - Assessment status: In progress
 
-This assessment covers the security of Brasaland's
-web applications, backend services and AI integrations
-across 14 restaurant locations in Colombia and Florida.
+### Assessment overview
+
+Brasaland operates across 14 restaurant locations
+in Colombia and Florida.
+
+Security verification was conducted in an isolated
+development environment using automated tests,
+configuration reviews and container validation.
+
+### Consolidated regression results
+
+| Test suite | Passed |
+|---|---:|
+| OWASP security regression | 32 |
+| Frontend Jest | 75 |
+| Backend Pytest | 174 |
+| Total across separate executions | 281 |
+
+### Independent branch validation
+
+| Component | Passed |
+|---|---:|
+| RFP human approval - PR #22 | 6 |
+| Agent guardrails - PR #19 | 46 |
+| Total independent executions | 52 |
+
+Targeted regression reruns are excluded from totals.
+Independent branches require integrated validation.
+
+### Verified security improvements
+
+- SEC-001: MCP least privilege.
+- SEC-002: Redis network isolation.
+- SEC-003: Agent trace data minimization.
+
+### Outstanding requirements
+
+- Completion of remaining OWASP assessments.
+- Production environment verification.
+- Integration of pending feature branches.
+- Technical review of finding severity.
+- Final technical approval.
+
+The available evidence does not establish full
+OWASP compliance or two critical vulnerabilities.
 
 ## 2. Scope and responsibilities
 
@@ -154,7 +196,7 @@ remain outside this specific verification.
 
 [Firewall runtime](evidence/15-firewall-runtime.txt)
 
-## 7. Automated Testing
+## 7. OWASP Security Regression Testing
 
 - Tests executed: 32.
 - Tests passed: 32.
@@ -291,7 +333,7 @@ Production SSH access, persistent firewall enforcement,
 IPv6 controls and production network exposure have
 not been independently verified.
 
-## 9. Final Status
+## 9. Interim Assessment Status
 
 Additional evidence and technical review are required
 before final security approval.
@@ -315,7 +357,7 @@ before final security approval.
 - [Dependency inventory](evidence/21-dependency-inventory.txt)
 - [Dependency consistency](evidence/22-dependency-consistency.txt)
 
-Automated tests: 32 passed.
+Dedicated OWASP regression suite: 32 passed.
 
 Full OWASP assessment remains in progress.
 
