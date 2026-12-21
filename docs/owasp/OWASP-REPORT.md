@@ -49,7 +49,7 @@ Pending items require additional evidence.
 | A01 Broken Access Control | [User authorization and HTTP 403 verified](evidence/29-backend-regression.txt). Other roles pending. | Partial: [Frontend authorization response handling](evidence/33-frontend-access-controls.txt). Role enforcement pending. | [Read-only agent scopes verified](evidence/16-mcp-permissions.txt). Runtime enforcement pending. |
 | A02 Cryptographic Failures | [Docker environment exclusion rules verified](evidence/18-build-protection.txt). Secret management pending. | Pending: HTTPS validation | [MCP build exclusion policy reviewed](evidence/18-build-protection.txt). LLM secret storage pending. |
 | A03 Injection | [Agent request validation verified](evidence/20-agent-validation-retry.txt). Injection review pending. | Pending: output encoding | Partial: [Agent guardrails tested separately in PR #19](evidence/31-agent-guardrails.txt). Integrated validation pending. |
-| A04 Insecure Design | Pending: business authorization | Pending: confirmation workflows | Partial: [RFP approval tested separately in PR #22](evidence/30-human-approval.txt). Integrated validation pending. |
+| A04 Insecure Design | Partial: [RFP business rules tested independently](evidence/30-human-approval.txt). Actor authorization pending. | Pending: confirmation workflows | Partial: [RFP approval tested separately in PR #22](evidence/30-human-approval.txt). Integrated validation pending. |
 | A05 Security Misconfiguration | [Redis isolation verified](evidence/11-redis-after.txt) | Partial: [Local Docker bindings verified](evidence/36-frontend-deployment.txt). Production deployment pending. | [MCP non-root execution verified](evidence/08-mcp-service.txt) |
 | A06 Vulnerable and Outdated Components | [Python inventory](evidence/21-dependency-inventory.txt). Advisory review pending. | [Node inventory](evidence/21-dependency-inventory.txt). Advisory review pending. | [AI dependency inventory](evidence/21-dependency-inventory.txt). Advisory review pending. |
 | A07 Identification and Authentication Failures | [Invalid and expired token rejection verified](evidence/29-backend-regression.txt). Session lifecycle pending. | [Expired session handling tested](evidence/28-frontend-tests.txt). Full lifecycle pending. | [HTTP 401 verified](evidence/09-mcp-authentication.txt) |
@@ -767,3 +767,50 @@ HTTPS termination and reverse proxy configuration
 require separate validation.
 
 [Deployment evidence](evidence/36-frontend-deployment.txt)
+
+
+## 26. Business Approval Controls — A04
+
+Source: tests/pipelines/test_rfp_approval.py
+Reference: PR #22, lines 124-164.
+
+### Verified workflow behavior
+
+- CEO rejection returns the proposal to waiting status.
+- Business conflicts prevent normal approval progression.
+- Revision limits are enforced.
+- Approval state remains isolated between proposals.
+
+### Scope limitations
+
+These tests validate workflow business rules.
+
+Authenticated actor permissions, frontend confirmation,
+other high-impact operations and integrated deployment
+require separate validation.
+
+Previously recorded tests are not counted again.
+
+[Approval evidence](evidence/30-human-approval.txt)
+
+
+### Frontend confirmation review
+
+A targeted source review identified seven matches
+related to password confirmation fields.
+
+Reviewed components:
+
+- uis/backoffice/app/account/change-password/page.tsx
+- uis/backoffice/app/reset-password/page.tsx
+
+These matches concern password input confirmation.
+
+Explicit confirmation of sensitive business actions
+remains unverified.
+
+Further validation should cover supplier status
+changes, commercial approvals and other high-impact
+operations in the integrated application.
+
+Status: Pending validation.
