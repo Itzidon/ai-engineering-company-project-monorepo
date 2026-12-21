@@ -32,3 +32,4 @@
 | [28-frontend-tests.txt](evidence/28-frontend-tests.txt) | 399 bytes |
 | [29-backend-regression.txt](evidence/29-backend-regression.txt) | 928 bytes |
 | [30-human-approval.txt](evidence/30-human-approval.txt) | 1937 bytes |
+| [31-agent-guardrails.txt](evidence/31-agent-guardrails.txt) | 6663 bytes |

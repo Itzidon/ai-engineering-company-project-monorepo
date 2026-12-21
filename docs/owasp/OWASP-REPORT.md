@@ -48,7 +48,7 @@ Pending items require additional evidence.
 |---|---|---|---|
 | A01 Broken Access Control | [User authorization and HTTP 403 verified](evidence/29-backend-regression.txt). Other roles pending. | Pending: backoffice permissions | [Read-only agent scopes verified](evidence/16-mcp-permissions.txt). Runtime enforcement pending. |
 | A02 Cryptographic Failures | [Docker environment exclusion rules verified](evidence/18-build-protection.txt). Secret management pending. | Pending: HTTPS validation | [MCP build exclusion policy reviewed](evidence/18-build-protection.txt). LLM secret storage pending. |
-| A03 Injection | [Agent request validation verified](evidence/20-agent-validation-retry.txt). Injection review pending. | Pending: output encoding | Pending: prompt injection controls |
+| A03 Injection | [Agent request validation verified](evidence/20-agent-validation-retry.txt). Injection review pending. | Pending: output encoding | Partial: [Agent guardrails tested separately in PR #19](evidence/31-agent-guardrails.txt). Integrated validation pending. |
 | A04 Insecure Design | Pending: business authorization | Pending: confirmation workflows | Partial: [RFP approval tested separately in PR #22](evidence/30-human-approval.txt). Integrated validation pending. |
 | A05 Security Misconfiguration | [Redis isolation verified](evidence/11-redis-after.txt) | Pending: deployment configuration | [MCP non-root execution verified](evidence/08-mcp-service.txt) |
 | A06 Vulnerable and Outdated Components | [Python inventory](evidence/21-dependency-inventory.txt). Advisory review pending. | [Node inventory](evidence/21-dependency-inventory.txt). Advisory review pending. | [AI dependency inventory](evidence/21-dependency-inventory.txt). Advisory review pending. |
@@ -551,3 +551,84 @@ No feature branches were merged during this validation.
 
 The 281 regression tests and 6 independent approval
 tests were executed separately.
+
+
+## 19. Agent Guardrails Validation — A03
+
+The existing agent guardrails regression suite was
+executed independently using the source snapshot
+from PR #19.
+
+- Commit: 491894ae721aa2c94458dbc5789605d971e6cfdc
+- Test file: tests/agent/test_guardrails.py
+- Tests passed: 46
+- Failures: 0
+- Warnings: 1
+
+### Scope and limitations
+
+The results provide regression evidence for the
+agent guardrails implemented in the tested snapshot.
+
+Integrated runtime validation remains pending.
+These results do not establish complete protection
+against prompt injection.
+
+No feature branches were merged during testing.
+
+[Agent guardrails evidence](evidence/31-agent-guardrails.txt)
+
+
+## 20. Guardrails Access Control — A01
+
+Endpoint: GET /agent/guardrails/summary
+
+Source: tests/agent/test_guardrails.py
+Test: test_api_and_summary
+Reference: PR #19
+
+| User | Expected HTTP status | Result |
+|---|---:|---|
+| Unauthenticated | 401 | Passed |
+| Manager | 403 | Passed |
+| Administrator | 200 | Passed |
+
+The automated test validates role-based access
+using FastAPI TestClient and mocked user storage.
+
+This test is included in the 46 guardrails tests
+previously recorded and is not counted twice.
+
+Production authorization and integrated deployment
+validation remain pending.
+
+[Access control evidence](evidence/31-agent-guardrails.txt)
+
+
+## 21. Agent Security Monitoring — A09
+
+Source: tests/agent/test_guardrails.py
+Test: test_observability
+Reference: PR #19
+
+### Verified controls
+
+- Security failure classification.
+- Content failure classification.
+- Structural failure classification.
+- Positive event counters.
+- Guardrail log marker generation.
+
+The automated test validates event classification
+and logging using mocked agent execution.
+
+### Limitations
+
+Centralized monitoring, alert delivery, backend
+security event coverage and production log retention
+require separate validation.
+
+This test is included in the existing 46 guardrails
+tests and is not counted twice.
+
+[Monitoring evidence](evidence/31-agent-guardrails.txt)
