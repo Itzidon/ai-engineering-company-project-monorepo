@@ -33,3 +33,4 @@
 | [29-backend-regression.txt](evidence/29-backend-regression.txt) | 928 bytes |
 | [30-human-approval.txt](evidence/30-human-approval.txt) | 1937 bytes |
 | [31-agent-guardrails.txt](evidence/31-agent-guardrails.txt) | 6663 bytes |
+| [32-backend-security-controls.txt](evidence/32-backend-security-controls.txt) | 11970 bytes |

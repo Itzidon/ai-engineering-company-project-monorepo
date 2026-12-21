@@ -54,7 +54,7 @@ Pending items require additional evidence.
 | A06 Vulnerable and Outdated Components | [Python inventory](evidence/21-dependency-inventory.txt). Advisory review pending. | [Node inventory](evidence/21-dependency-inventory.txt). Advisory review pending. | [AI dependency inventory](evidence/21-dependency-inventory.txt). Advisory review pending. |
 | A07 Identification and Authentication Failures | [Invalid and expired token rejection verified](evidence/29-backend-regression.txt). Session lifecycle pending. | [Expired session handling tested](evidence/28-frontend-tests.txt). Full lifecycle pending. | [HTTP 401 verified](evidence/09-mcp-authentication.txt) |
 | A08 Software and Data Integrity Failures | [Python lockfile consistency verified](evidence/22-dependency-consistency.txt). Artifact integrity pending. | [Frontend manifest consistency verified](evidence/22-dependency-consistency.txt). Build integrity pending. | Pending: RAG document integrity |
-| A09 Security Logging and Monitoring Failures | Pending: security event logging | [Safe error handling tested](evidence/28-frontend-tests.txt). Monitoring pending. | [Agent execution logging verified](evidence/23-agent-logging.txt). Tool-level monitoring pending. |
+| A09 Security Logging and Monitoring Failures | Partial: [Backend logging controls verified](evidence/32-backend-security-controls.txt). Security event coverage and centralized monitoring pending. | [Safe error handling tested](evidence/28-frontend-tests.txt). Monitoring pending. | [Agent execution logging verified](evidence/23-agent-logging.txt). Tool-level monitoring pending. |
 | A10 Server-Side Request Forgery | Pending: outbound request policy | Pending: server-side requests | Pending: external tool destinations |
 
 ## 5. Verified Security Improvements
@@ -632,3 +632,41 @@ This test is included in the existing 46 guardrails
 tests and is not counted twice.
 
 [Monitoring evidence](evidence/31-agent-guardrails.txt)
+
+
+## 22. Backend Security Controls
+
+### A01 - Broken Access Control
+
+- Restricted user management operations.
+- HTTP 403 responses for unauthorized roles.
+- Source: services/api/tests/test_auth.py (93-97).
+
+### A07 - Authentication Failures
+
+- Invalid and expired token rejection.
+- Unknown users and incorrect passwords rejected.
+- Inactive account rejection.
+- Source: services/api/tests/test_auth.py (113-131, 206).
+
+### A09 - Security Logging
+
+- Internal error details excluded from captured logs.
+- Traceback exclusion verified.
+- Password recovery delivery failures logged.
+- Sources: services/api/tests/test_incidents.py (154-155)
+  and services/api/tests/test_auth.py (158).
+
+### Results
+
+- Passed: 103
+- Failed: 0
+- Warnings: 1
+
+Targeted regression results are excluded from
+cumulative totals to prevent double counting.
+
+Centralized monitoring and production log
+retention require separate validation.
+
+[Backend security evidence](evidence/32-backend-security-controls.txt)
