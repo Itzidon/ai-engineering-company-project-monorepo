@@ -4,6 +4,9 @@ import logging
 
 from fastapi import APIRouter, HTTPException, Header
 from pydantic import BaseModel
+from services.ai_input_validation import SafeQuestion
+from services.ai_guardrails import enforce_ai_policy
+from services.ai_rate_limit import agent_limiter
 
 from services.agent.auth_context import backend_token
 from services.agent.tracing import run_agent
@@ -17,7 +20,7 @@ router = APIRouter(
 
 
 class AgentRequest(BaseModel):
-    question: str
+    question: SafeQuestion
 
 
 class AgentResponse(BaseModel):
@@ -31,6 +34,9 @@ def agent_query(
     request: AgentRequest,
     authorization: str | None = Header(default=None),
 ):
+    agent_limiter.check()
+    enforce_ai_policy(request.question)
+
     token = None
 
     if authorization:
