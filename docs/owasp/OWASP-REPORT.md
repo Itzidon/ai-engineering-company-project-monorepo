@@ -50,7 +50,7 @@ Pending items require additional evidence.
 | A02 Cryptographic Failures | [Docker environment exclusion rules verified](evidence/18-build-protection.txt). Secret management pending. | Pending: HTTPS validation | [MCP build exclusion policy reviewed](evidence/18-build-protection.txt). LLM secret storage pending. |
 | A03 Injection | [Agent request validation verified](evidence/20-agent-validation-retry.txt). Injection review pending. | Pending: output encoding | Partial: [Agent guardrails tested separately in PR #19](evidence/31-agent-guardrails.txt). Integrated validation pending. |
 | A04 Insecure Design | Pending: business authorization | Pending: confirmation workflows | Partial: [RFP approval tested separately in PR #22](evidence/30-human-approval.txt). Integrated validation pending. |
-| A05 Security Misconfiguration | [Redis isolation verified](evidence/11-redis-after.txt) | Pending: deployment configuration | [MCP non-root execution verified](evidence/08-mcp-service.txt) |
+| A05 Security Misconfiguration | [Redis isolation verified](evidence/11-redis-after.txt) | Partial: [Local Docker bindings verified](evidence/36-frontend-deployment.txt). Production deployment pending. | [MCP non-root execution verified](evidence/08-mcp-service.txt) |
 | A06 Vulnerable and Outdated Components | [Python inventory](evidence/21-dependency-inventory.txt). Advisory review pending. | [Node inventory](evidence/21-dependency-inventory.txt). Advisory review pending. | [AI dependency inventory](evidence/21-dependency-inventory.txt). Advisory review pending. |
 | A07 Identification and Authentication Failures | [Invalid and expired token rejection verified](evidence/29-backend-regression.txt). Session lifecycle pending. | [Expired session handling tested](evidence/28-frontend-tests.txt). Full lifecycle pending. | [HTTP 401 verified](evidence/09-mcp-authentication.txt) |
 | A08 Software and Data Integrity Failures | [Python lockfile consistency verified](evidence/22-dependency-consistency.txt). Artifact integrity pending. | [Frontend manifest consistency verified](evidence/22-dependency-consistency.txt). Build integrity pending. | Partial: [Four source documents verified against Git](evidence/35-rag-document-integrity.txt). Production integrity pending. |
@@ -742,3 +742,28 @@ enforcement require separate validation.
 [RAG regression evidence](evidence/34-rag-validation.txt)
 
 [Document integrity evidence](evidence/35-rag-document-integrity.txt)
+
+
+## 25. Frontend Deployment Configuration — A05
+
+The effective Docker Compose configuration was
+validated using docker compose config.
+
+| Interface | Port | Host binding | Result |
+|---|---|---|---|
+| Website | 3000 | 127.0.0.1 | Passed |
+| Backoffice | 3001 | 127.0.0.1 | Passed |
+
+Both frontend services are configured with
+loopback-only host port bindings.
+
+### Limitations
+
+This validation covers local Docker Compose
+configuration only.
+
+Production exposure, forwarded port visibility,
+HTTPS termination and reverse proxy configuration
+require separate validation.
+
+[Deployment evidence](evidence/36-frontend-deployment.txt)

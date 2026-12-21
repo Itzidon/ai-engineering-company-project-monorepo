@@ -37,3 +37,4 @@
 | [33-frontend-access-controls.txt](evidence/33-frontend-access-controls.txt) | 1941 bytes |
 | [34-rag-validation.txt](evidence/34-rag-validation.txt) | 1052 bytes |
 | [35-rag-document-integrity.txt](evidence/35-rag-document-integrity.txt) | 555 bytes |
+| [36-frontend-deployment.txt](evidence/36-frontend-deployment.txt) | 175 bytes |
