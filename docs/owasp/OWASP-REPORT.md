@@ -367,3 +367,35 @@ allowlist. Historical retention remains pending.
 The current evidence does not establish two
 critical vulnerabilities. Final severity requires
 contextual assessment and technical review.
+
+## 14. Cross-Component Integration Tracking
+
+The following components have been developed
+in separate feature branches and are awaiting review.
+
+| Component | Pull Request | Relevant OWASP categories |
+|---|---|---|
+| Agent Memory | [PR #18](https://github.com/Itzidon/ai-engineering-company-project-monorepo/pull/18) | A01, A04, A09 |
+| Agent Guardrails | [PR #19](https://github.com/Itzidon/ai-engineering-company-project-monorepo/pull/19) | A01, A03, A04 |
+| RFP Intake | [PR #20](https://github.com/Itzidon/ai-engineering-company-project-monorepo/pull/20) | A03, A04 |
+| RFP Response Generation | [PR #21](https://github.com/Itzidon/ai-engineering-company-project-monorepo/pull/21) | A04, A08 |
+| RFP Human Approval | [PR #22](https://github.com/Itzidon/ai-engineering-company-project-monorepo/pull/22) | A01, A04 |
+| SSE Notifications | [PR #23](https://github.com/Itzidon/ai-engineering-company-project-monorepo/pull/23) | A01, A05, A07 |
+| WebSocket Chat | [PR #24](https://github.com/Itzidon/ai-engineering-company-project-monorepo/pull/24) | A01, A03, A07 |
+
+### Integration considerations
+
+These pull requests are referenced for traceability.
+Their security controls require separate verification
+before being included in the final integrated assessment.
+
+### Post-integration validation plan
+
+- Repeat automated regression tests.
+- Verify authorization boundaries.
+- Confirm human approval workflows.
+- Validate real-time communication controls.
+- Review agent memory and privacy controls.
+- Update the security assessment matrix.
+
+[Integration evidence](evidence/27-integration-status.txt)
