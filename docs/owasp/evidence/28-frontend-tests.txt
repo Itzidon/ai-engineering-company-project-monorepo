@@ -1,0 +1,19 @@
+=== BRASALAND FRONTEND TESTS ===
+Node version:
+v22.23.4
+NPM version:
+10.9.9
+
+> brasaland-application@0.1.0 test
+> jest --runInBand --ci
+
+PASS tests/telemetry.test.ts
+PASS tests/suppliers-api.test.ts
+PASS tests/incidents-api.test.ts
+PASS tests/inventory-telemetry.test.ts
+
+Test Suites: 4 passed, 4 total
+Tests:       75 passed, 75 total
+Snapshots:   0 total
+Time:        4.781 s
+Ran all test suites.

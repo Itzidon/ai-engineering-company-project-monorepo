@@ -46,15 +46,15 @@ Pending items require additional evidence.
 
 | Category | Backend | Frontend | AI Agent |
 |---|---|---|---|
-| A01 Broken Access Control | Pending: role authorization | Pending: backoffice permissions | [Read-only agent scopes verified](evidence/16-mcp-permissions.txt). Runtime enforcement pending. |
+| A01 Broken Access Control | [User authorization and HTTP 403 verified](evidence/29-backend-regression.txt). Other roles pending. | Pending: backoffice permissions | [Read-only agent scopes verified](evidence/16-mcp-permissions.txt). Runtime enforcement pending. |
 | A02 Cryptographic Failures | [Docker environment exclusion rules verified](evidence/18-build-protection.txt). Secret management pending. | Pending: HTTPS validation | [MCP build exclusion policy reviewed](evidence/18-build-protection.txt). LLM secret storage pending. |
 | A03 Injection | [Agent request validation verified](evidence/20-agent-validation-retry.txt). Injection review pending. | Pending: output encoding | Pending: prompt injection controls |
-| A04 Insecure Design | Pending: business authorization | Pending: confirmation workflows | Pending: human approval controls |
+| A04 Insecure Design | Pending: business authorization | Pending: confirmation workflows | Partial: [RFP approval tested separately in PR #22](evidence/30-human-approval.txt). Integrated validation pending. |
 | A05 Security Misconfiguration | [Redis isolation verified](evidence/11-redis-after.txt) | Pending: deployment configuration | [MCP non-root execution verified](evidence/08-mcp-service.txt) |
 | A06 Vulnerable and Outdated Components | [Python inventory](evidence/21-dependency-inventory.txt). Advisory review pending. | [Node inventory](evidence/21-dependency-inventory.txt). Advisory review pending. | [AI dependency inventory](evidence/21-dependency-inventory.txt). Advisory review pending. |
-| A07 Identification and Authentication Failures | Pending: session controls | Pending: session lifecycle | [HTTP 401 verified](evidence/09-mcp-authentication.txt) |
+| A07 Identification and Authentication Failures | [Invalid and expired token rejection verified](evidence/29-backend-regression.txt). Session lifecycle pending. | [Expired session handling tested](evidence/28-frontend-tests.txt). Full lifecycle pending. | [HTTP 401 verified](evidence/09-mcp-authentication.txt) |
 | A08 Software and Data Integrity Failures | [Python lockfile consistency verified](evidence/22-dependency-consistency.txt). Artifact integrity pending. | [Frontend manifest consistency verified](evidence/22-dependency-consistency.txt). Build integrity pending. | Pending: RAG document integrity |
-| A09 Security Logging and Monitoring Failures | Pending: security event logging | Pending: error reporting | [Agent execution logging verified](evidence/23-agent-logging.txt). Tool-level monitoring pending. |
+| A09 Security Logging and Monitoring Failures | Pending: security event logging | [Safe error handling tested](evidence/28-frontend-tests.txt). Monitoring pending. | [Agent execution logging verified](evidence/23-agent-logging.txt). Tool-level monitoring pending. |
 | A10 Server-Side Request Forgery | Pending: outbound request policy | Pending: server-side requests | Pending: external tool destinations |
 
 ## 5. Verified Security Improvements
@@ -399,3 +399,155 @@ before being included in the final integrated assessment.
 - Update the security assessment matrix.
 
 [Integration evidence](evidence/27-integration-status.txt)
+
+## 15. Frontend Regression Testing
+
+Component: Brasaland Backoffice
+Framework: Jest
+
+| Metric | Result |
+|---|---|
+| Test suites | 4 passed |
+| Tests | 75 passed |
+| Failures | 0 |
+
+The existing frontend regression suite completed
+successfully in the development environment.
+
+These functional tests complement the security
+assessment. Specific OWASP controls require
+independent verification.
+
+[Frontend test evidence](evidence/28-frontend-tests.txt)
+
+### Consolidated test results
+
+| Test suite | Passed |
+|---|---:|
+| Security and configuration regression tests | 32 |
+| Backoffice functional tests | 75 |
+| Total across separate executions | 107 |
+
+## 16. Backend Security and Regression Testing
+
+Framework: Pytest
+Environment: GitHub Codespaces
+
+### Results
+
+- Passed: 174
+- Failed: 0
+- Warnings: 1
+- Execution time: 87.16 seconds
+
+### A01 - Access Control
+
+Source: services/api/tests/test_auth.py
+Test: test_permissions
+
+Verified rejection of unauthorized user operations
+with HTTP 403 responses.
+
+### A07 - Authentication
+
+Source: services/api/tests/test_auth.py
+Test: test_invalid_and_expired_tokens
+
+Verified authentication rejection for missing,
+invalid and expired credentials.
+
+### A03 - Input Validation
+
+Source: services/api/tests/test_incidents.py
+Test: test_request_validation_error_does_not_echo_sensitive_input
+
+Verified HTTP 422 responses and exclusion of
+sensitive input from validation error responses.
+
+### Business Rule Validation
+
+Source: services/api/tests/test_suppliers.py
+Test: test_create_duplicate_name_conflict
+
+Verified HTTP 409 for duplicate supplier names
+without exposing the supplier name in the response.
+
+[Backend regression evidence](evidence/29-backend-regression.txt)
+
+### Consolidated results
+
+| Suite | Passed |
+|---|---:|
+| Security regression | 32 |
+| Frontend Jest | 75 |
+| Backend Pytest | 174 |
+| Total across separate executions | 281 |
+
+Functional regression results provide supporting
+evidence for the specific controls described above.
+They do not establish complete OWASP compliance.
+
+## 17. Frontend Security Control Evidence
+
+### A07 - Session management
+
+Source: uis/backoffice/tests/suppliers-api.test.ts
+
+Existing tests cover expired session cleanup
+and redirection behavior.
+
+### A09 - Error handling
+
+Sources:
+- uis/backoffice/tests/suppliers-api.test.ts
+- uis/backoffice/tests/incidents-api.test.ts
+
+Existing tests cover network and server errors
+without exposing internal error details.
+
+Centralized monitoring remains unverified.
+
+### Additional input and response controls
+
+- Incident query filter encoding.
+- Malformed JSON handling.
+- Safe handling of empty responses.
+
+These controls do not establish complete
+output encoding or injection protection.
+
+[Frontend execution evidence](evidence/28-frontend-tests.txt)
+
+
+## 18. Human Approval Validation — A04
+
+The RFP approval workflow was tested independently
+using the source snapshot from PR #22.
+
+- Commit: c94b363ec4c44269822b7340b5ef2979f2a6656a
+- Test file: tests/pipelines/test_rfp_approval.py
+- Execution mode: rules
+- PostgreSQL integration disabled
+- Tests passed: 6
+- Failures: 0
+- Warnings: 1
+
+The tests provide evidence for the RFP approval workflow.
+Other high-impact actions and post-integration validation
+remain pending.
+
+No feature branches were merged during this validation.
+
+[Human approval evidence](evidence/30-human-approval.txt)
+
+### Recorded test results
+
+| Scope | Passed |
+|---|---:|
+| OWASP regression | 32 |
+| Frontend | 75 |
+| Backend | 174 |
+| Separate RFP approval snapshot | 6 |
+
+The 281 regression tests and 6 independent approval
+tests were executed separately.

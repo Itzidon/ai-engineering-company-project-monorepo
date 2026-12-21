@@ -29,3 +29,6 @@
 | [25-privacy-after.txt](evidence/25-privacy-after.txt) | 202 bytes |
 | [26-privacy-regression.txt](evidence/26-privacy-regression.txt) | 3144 bytes |
 | [27-integration-status.txt](evidence/27-integration-status.txt) | 334 bytes |
+| [28-frontend-tests.txt](evidence/28-frontend-tests.txt) | 399 bytes |
+| [29-backend-regression.txt](evidence/29-backend-regression.txt) | 928 bytes |
+| [30-human-approval.txt](evidence/30-human-approval.txt) | 1937 bytes |

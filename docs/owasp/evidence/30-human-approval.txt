@@ -1,0 +1,34 @@
+=== A04 - HUMAN APPROVAL VALIDATION ===
+Using CPython 3.12.16 interpreter at: /usr/local/python/current/bin/python3
+Creating virtual environment at: .venv
+   Building brasaland-api @ file:///tmp/tmp.uZvKwPSZ47
+Downloading cryptography (4.5MiB)
+Downloading uvloop (4.3MiB)
+Downloading pydantic-core (2.1MiB)
+ Downloaded pydantic-core
+ Downloaded cryptography
+ Downloaded uvloop
+      Built brasaland-api @ file:///tmp/tmp.uZvKwPSZ47
+Installed 210 packages in 58.34s
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.1.1, pluggy-1.6.0 -- /tmp/tmp.uZvKwPSZ47/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/tmp.uZvKwPSZ47
+configfile: pyproject.toml
+plugins: langsmith-0.16.10, platformdirs-4.14.9, cov-7.1.0, anyio-4.15.1
+collecting ... collected 6 items
+
+tests/pipelines/test_rfp_approval.py::test_e2e[1] PASSED                 [ 16%]
+tests/pipelines/test_rfp_approval.py::test_e2e[2] PASSED                 [ 33%]
+tests/pipelines/test_rfp_approval.py::test_arbitration PASSED            [ 50%]
+tests/pipelines/test_rfp_approval.py::test_limit_and_isolation PASSED    [ 66%]
+tests/pipelines/test_rfp_approval.py::test_ceo_rejection PASSED          [ 83%]
+tests/pipelines/test_rfp_approval.py::test_pdf_upload_to_document PASSED [100%]
+
+=============================== warnings summary ===============================
+tests/pipelines/test_rfp_approval.py::test_pdf_upload_to_document
+  /tmp/tmp.uZvKwPSZ47/.venv/lib/python3.12/site-packages/fastapi/telemetry/_api.py:10: DeprecationWarning: The opentelemetry._logs module is deprecated since version 1.46.0 and will be removed in a future release. Use opentelemetry.logs instead.
+    from opentelemetry._logs import Logger, LoggerProvider, SeverityNumber
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+========================= 6 passed, 1 warning in 5.24s =========================
