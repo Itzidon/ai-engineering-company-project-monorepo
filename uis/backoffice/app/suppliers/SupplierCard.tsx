@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { SupplierApiError, updateRate, updateStatus } from "./api";
+import { confirmSupplierStatus } from "./confirmation";
 import styles from "./suppliers.module.css";
 import { CATEGORY_LABELS, STATUS_LABELS, type Supplier } from "./types";
 
@@ -141,7 +142,10 @@ export default function SupplierCard({ supplier, onUpdated }: Props) {
           type="button"
           className={isActive ? styles.danger : styles.success}
           disabled={busy}
-          onClick={() => run(() => updateStatus(supplier.id, isActive ? "suspended" : "active"))}
+          onClick={() => {
+            if (!confirmSupplierStatus(supplier.name, isActive)) return;
+            run(() => updateStatus(supplier.id, isActive ? "suspended" : "active"));
+          }}
         >
           {isActive ? "Suspender" : "Activar"}
         </button>

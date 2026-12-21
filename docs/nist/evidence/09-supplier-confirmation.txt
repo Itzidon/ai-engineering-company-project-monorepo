@@ -1,0 +1,17 @@
+
+> brasaland-application@0.1.0 test
+> jest --runInBand --runTestsByPath tests/supplier-confirmation.test.ts --no-color
+
+PASS tests/supplier-confirmation.test.ts
+  Supplier human confirmation
+    ✓ allows confirmed suspension (4 ms)
+    ✓ rejects cancelled suspension
+    ✓ allows confirmed activation
+    ✓ rejects cancelled activation (1 ms)
+    ✓ identifies the affected supplier (1 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       5 passed, 5 total
+Snapshots:   0 total
+Time:        1.238 s
+Ran all test suites within paths "tests/supplier-confirmation.test.ts".

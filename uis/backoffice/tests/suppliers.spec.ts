@@ -77,12 +77,49 @@ for (const viewport of [
         expect(new Date(updated.updated_at).getTime()).toBeGreaterThan(new Date(created.updated_at).getTime());
         await expect(card.getByText("$7.50", { exact: false })).toBeVisible();
 
+
+        // NIST human confirmation
+        let statusRequests = 0;
+
+        page.on("request", (request) => {
+          if (
+            request.url().endsWith(`/api/suppliers/${createdId}/status`) &&
+            request.method() === "PATCH"
+          ) {
+            statusRequests++;
+          }
+        });
+
+        const cancelDialog = page.waitForEvent("dialog");
+
+        const cancelClick = card.getByRole("button", {
+          name: "Suspender",
+          exact: true
+        }).click();
+
+        const dialog = await cancelDialog;
+        const message = dialog.message();
+        await dialog.dismiss();
+        await cancelClick;
+
+        expect(message).toContain("suspender");
+        expect(message).toContain(name);
+        expect(statusRequests).toBe(0);
+
+        await expect(
+          card.getByText("Activo", { exact: true })
+        ).toBeVisible();
+
+        page.once("dialog", dialog => dialog.accept());
+
         const suspension = page.waitForResponse((response) => response.url().endsWith(`/api/suppliers/${createdId}/status`) && response.request().method() === "PATCH");
         await card.getByRole("button", { name: "Suspender", exact: true }).click();
         const suspendedResponse = await suspension;
         expect(suspendedResponse.status()).toBe(200);
         expect((await suspendedResponse.json()).updated_at).toBe(updated.updated_at);
         await expect(card.getByText("Suspendido", { exact: true })).toBeVisible();
+        expect(statusRequests).toBe(1);
+        page.once("dialog", dialog => dialog.accept());
         await card.getByRole("button", { name: "Activar", exact: true }).click();
         await expect(card.getByText("Activo", { exact: true })).toBeVisible();
         await page.reload();
