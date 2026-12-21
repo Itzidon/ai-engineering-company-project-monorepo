@@ -53,7 +53,7 @@ Pending items require additional evidence.
 | A05 Security Misconfiguration | [Redis isolation verified](evidence/11-redis-after.txt) | Pending: deployment configuration | [MCP non-root execution verified](evidence/08-mcp-service.txt) |
 | A06 Vulnerable and Outdated Components | [Python inventory](evidence/21-dependency-inventory.txt). Advisory review pending. | [Node inventory](evidence/21-dependency-inventory.txt). Advisory review pending. | [AI dependency inventory](evidence/21-dependency-inventory.txt). Advisory review pending. |
 | A07 Identification and Authentication Failures | [Invalid and expired token rejection verified](evidence/29-backend-regression.txt). Session lifecycle pending. | [Expired session handling tested](evidence/28-frontend-tests.txt). Full lifecycle pending. | [HTTP 401 verified](evidence/09-mcp-authentication.txt) |
-| A08 Software and Data Integrity Failures | [Python lockfile consistency verified](evidence/22-dependency-consistency.txt). Artifact integrity pending. | [Frontend manifest consistency verified](evidence/22-dependency-consistency.txt). Build integrity pending. | Pending: RAG document integrity |
+| A08 Software and Data Integrity Failures | [Python lockfile consistency verified](evidence/22-dependency-consistency.txt). Artifact integrity pending. | [Frontend manifest consistency verified](evidence/22-dependency-consistency.txt). Build integrity pending. | Partial: [Four source documents verified against Git](evidence/35-rag-document-integrity.txt). Production integrity pending. |
 | A09 Security Logging and Monitoring Failures | Partial: [Backend logging controls verified](evidence/32-backend-security-controls.txt). Security event coverage and centralized monitoring pending. | [Safe error handling tested](evidence/28-frontend-tests.txt). Monitoring pending. | [Agent execution logging verified](evidence/23-agent-logging.txt). Tool-level monitoring pending. |
 | A10 Server-Side Request Forgery | Pending: outbound request policy | Pending: server-side requests | Pending: external tool destinations |
 
@@ -703,3 +703,42 @@ Results are excluded from cumulative totals
 to prevent double counting.
 
 [Frontend access evidence](evidence/33-frontend-access-controls.txt)
+
+
+## 24. RAG Document Integrity — A08
+
+### Source document verification
+
+| Document | Git consistency |
+|---|---|
+| Loyalty program | Passed |
+| Waste protocol | Passed |
+| Menu and allergens | Passed |
+| Supplier ordering | Passed |
+
+All four source documents were checked for:
+
+- File availability.
+- Non-empty content.
+- UTF-8 encoding.
+- SHA-256 digest recording.
+- Byte-level consistency with the recorded Git commit.
+
+### RAG regression testing
+
+Five automated tests passed covering retrieval,
+empty results, answer generation, missing context
+and rejection of invented numerical information.
+
+These regression tests are excluded from cumulative
+totals to avoid double counting.
+
+### Limitations
+
+Source authenticity, production vector database
+integrity and automated ingestion-time integrity
+enforcement require separate validation.
+
+[RAG regression evidence](evidence/34-rag-validation.txt)
+
+[Document integrity evidence](evidence/35-rag-document-integrity.txt)
