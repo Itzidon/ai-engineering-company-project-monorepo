@@ -814,3 +814,35 @@ changes, commercial approvals and other high-impact
 operations in the integrated application.
 
 Status: Pending validation.
+
+
+## 27. External Tool Routing
+
+Source: tests/pipelines/test_external_tools_evals.py
+
+### Verified behavior
+
+- Incident query routing.
+- Inventory query routing.
+- Knowledge retrieval routing.
+- Combined query routing.
+- Mocked MCP timeout fallback.
+
+### Results
+
+- Passed: 5
+- Deselected: 6
+- Failures: 0
+
+These tests provide functional routing evidence.
+
+### A10 limitations
+
+Outbound destination restrictions, server-side
+request policies and external destination validation
+remain pending.
+
+These results are excluded from cumulative totals
+to prevent double counting.
+
+[Tool routing evidence](evidence/37-tool-routing.txt)
