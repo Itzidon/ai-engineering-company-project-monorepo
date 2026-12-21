@@ -46,7 +46,7 @@ Pending items require additional evidence.
 
 | Category | Backend | Frontend | AI Agent |
 |---|---|---|---|
-| A01 Broken Access Control | [User authorization and HTTP 403 verified](evidence/29-backend-regression.txt). Other roles pending. | Pending: backoffice permissions | [Read-only agent scopes verified](evidence/16-mcp-permissions.txt). Runtime enforcement pending. |
+| A01 Broken Access Control | [User authorization and HTTP 403 verified](evidence/29-backend-regression.txt). Other roles pending. | Partial: [Frontend authorization response handling](evidence/33-frontend-access-controls.txt). Role enforcement pending. | [Read-only agent scopes verified](evidence/16-mcp-permissions.txt). Runtime enforcement pending. |
 | A02 Cryptographic Failures | [Docker environment exclusion rules verified](evidence/18-build-protection.txt). Secret management pending. | Pending: HTTPS validation | [MCP build exclusion policy reviewed](evidence/18-build-protection.txt). LLM secret storage pending. |
 | A03 Injection | [Agent request validation verified](evidence/20-agent-validation-retry.txt). Injection review pending. | Pending: output encoding | Partial: [Agent guardrails tested separately in PR #19](evidence/31-agent-guardrails.txt). Integrated validation pending. |
 | A04 Insecure Design | Pending: business authorization | Pending: confirmation workflows | Partial: [RFP approval tested separately in PR #22](evidence/30-human-approval.txt). Integrated validation pending. |
@@ -670,3 +670,36 @@ Centralized monitoring and production log
 retention require separate validation.
 
 [Backend security evidence](evidence/32-backend-security-controls.txt)
+
+
+## 23. Frontend Access Controls — A01 / A07
+
+Source: uis/backoffice/tests/suppliers-api.test.ts
+Reference lines: 110-133
+
+### Verified frontend behavior
+
+| Control | Result |
+|---|---|
+| JWT authorization header | Passed |
+| Expired session handling | Passed |
+| Token removal before redirect | Passed |
+| HTTP 401 login redirect | Passed |
+| HTTP 403 safe error handling | Passed |
+| HTTP 500 safe error handling | Passed |
+
+### Results
+
+- Test suites passed: 1
+- Tests passed: 22
+- Failures: 0
+
+These tests use mocked API responses.
+
+Server-side role enforcement and integrated
+authorization require separate validation.
+
+Results are excluded from cumulative totals
+to prevent double counting.
+
+[Frontend access evidence](evidence/33-frontend-access-controls.txt)
