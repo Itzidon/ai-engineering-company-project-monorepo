@@ -97,7 +97,7 @@ Pending items require additional evidence.
 | A07 Identification and Authentication Failures | [Invalid and expired token rejection verified](evidence/29-backend-regression.txt). Session lifecycle pending. | [Expired session handling tested](evidence/28-frontend-tests.txt). Full lifecycle pending. | [HTTP 401 verified](evidence/09-mcp-authentication.txt) |
 | A08 Software and Data Integrity Failures | [Python lockfile consistency verified](evidence/22-dependency-consistency.txt). Artifact integrity pending. | [Frontend manifest consistency verified](evidence/22-dependency-consistency.txt). Build integrity pending. | Partial: [Four source documents verified against Git](evidence/35-rag-document-integrity.txt). Production integrity pending. |
 | A09 Security Logging and Monitoring Failures | Partial: [Backend logging controls verified](evidence/32-backend-security-controls.txt). Security event coverage and centralized monitoring pending. | [Safe error handling tested](evidence/28-frontend-tests.txt). Monitoring pending. | [Agent execution logging verified](evidence/23-agent-logging.txt). Tool-level monitoring pending. |
-| A10 Server-Side Request Forgery | Pending: outbound request policy | Pending: server-side requests | Pending: external tool destinations |
+| A10 Server-Side Request Forgery | Pending: backend outbound request policy verification. | Pending: server-side frontend request validation. | Partial: [MCP configuration](tests/test_mcp_configuration.py), [tool contract](evidence/40-agent-tool-contract.txt) and [routing evidence](evidence/37-tool-routing.txt). Destination enforcement pending. |
 
 ## 5. Verified Security Improvements
 
