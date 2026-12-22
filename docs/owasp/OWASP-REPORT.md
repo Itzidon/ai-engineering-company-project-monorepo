@@ -888,3 +888,37 @@ These results are excluded from cumulative totals
 to prevent double counting.
 
 [Tool routing evidence](evidence/37-tool-routing.txt)
+
+## 28. Brasaland-specific audit coverage
+
+The audit scope follows the official Brasaland briefing.
+
+| Component | Assessment status | Remaining verification |
+|---|---|---|
+| Manager Support Agent | Partially assessed | Integrated authorization |
+| Training RAG Assistant | Document integrity tested | Integrated content protection |
+| MCP Incident Manager | Permission tests available | Runtime authorization |
+| MCP Inventory | Read-only controls reviewed | Integrated enforcement |
+| SSE Dashboard | Separate PR #23 | Integrated channel security |
+| WebSocket Chat | Separate PR #24 | Integrated session security |
+| Supplier management | Regression tests available | Transaction authorization |
+| Supplier order pipeline | Documentation reviewed | Implementation and approval controls |
+| POS integration | Implementation not established by current evidence | Payment credential protection |
+| Brasa Points | Knowledge documents verified | Customer transaction authorization |
+| Customer frontend | Partial assessment | HTTPS and output encoding |
+
+### Assessment limitations
+
+The presence of business documentation does not
+demonstrate operational integration or security enforcement.
+
+Components maintained in separate pull requests require
+additional verification after approved integration.
+
+Unverified components remain open assessment items.
+They are not classified as secure or automatically
+excluded from the audit.
+
+### Official business context
+
+[Brasaland security briefing](https://github.com/4GeeksAcademy/ai-engineering-syllabus/blob/main/content/contexts/cybersecurity-analysis/brasaland-BRIEFING.md)
