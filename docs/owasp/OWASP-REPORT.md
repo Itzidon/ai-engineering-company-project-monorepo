@@ -1014,3 +1014,25 @@ destination restrictions or complete SSRF protection.
 Additional integration validation remains required.
 
 [Security regression evidence](evidence/39-security-regression.txt)
+
+## 31. Agent Tool Contract Validation
+
+Three automated tests validate the expected
+incident lookup workflow.
+
+Verified behavior:
+
+- Expected MCP tool selection.
+- Structured ticket identifier arguments.
+- Single tool invocation per request.
+- Successful processing of simulated responses.
+
+Results: 3 passed.
+
+The tests use synthetic credentials and mocked
+dependencies without external network access.
+
+These tests verify functional tool selection.
+Outbound destination enforcement remains pending.
+
+[Agent tool contract evidence](evidence/40-agent-tool-contract.txt)
