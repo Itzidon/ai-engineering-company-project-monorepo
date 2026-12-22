@@ -40,3 +40,4 @@
 | [36-frontend-deployment.txt](evidence/36-frontend-deployment.txt) | 175 bytes |
 | [37-tool-routing.txt](evidence/37-tool-routing.txt) | 1095 bytes |
 | [38-backend-coverage.txt](evidence/38-backend-coverage.txt) | 3252 bytes |
+| [39-security-regression.txt](evidence/39-security-regression.txt) | 5206 bytes |

@@ -973,3 +973,44 @@ Run from the repository root:
 
 Coverage measures exercised code within the configured
 scope. It does not establish complete security compliance.
+
+## 30. Additional Agent Security Validation
+
+Eight additional regression tests were implemented.
+
+### Agent request validation
+
+- Missing ticket identifiers.
+- Invalid ticket identifiers.
+- Empty requests.
+- Prevention of unnecessary MCP invocations.
+
+### MCP client configuration
+
+- Missing authentication token rejection.
+- Empty authentication token rejection.
+- Default destination verification.
+- Configured destination verification.
+
+### Updated regression results
+
+| Test suite | Passed |
+|---|---:|
+| Backend regression | 203 |
+| Frontend regression | 75 |
+| OWASP security regression | 40 |
+| Total across separate suites | 318 |
+
+Backend coverage: 91.36%.
+
+### A10 assessment limitations
+
+The tests verify request validation and MCP client
+configuration using mocked dependencies.
+
+They do not establish comprehensive outbound
+destination restrictions or complete SSRF protection.
+
+Additional integration validation remains required.
+
+[Security regression evidence](evidence/39-security-regression.txt)
