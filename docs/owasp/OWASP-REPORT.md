@@ -922,3 +922,54 @@ excluded from the audit.
 ### Official business context
 
 [Brasaland security briefing](https://github.com/4GeeksAcademy/ai-engineering-syllabus/blob/main/content/contexts/cybersecurity-analysis/brasaland-BRIEFING.md)
+
+## 29. Final Backend Regression and Coverage Validation
+
+### Execution environment
+
+- Platform: GitHub Codespaces.
+- Framework: Pytest.
+- Coverage threshold: 70%.
+- Test scope: services/api/tests/.
+
+### Latest verified results
+
+| Metric | Result |
+|---|---:|
+| Backend tests passed | 203 |
+| Failed tests | 0 |
+| Warnings | 1 |
+| Required coverage | 70% |
+| Achieved coverage | 91.36% |
+| Execution time | 87.57 seconds |
+
+The backend regression suite exceeded the configured
+coverage threshold by 21.36 percentage points.
+
+The previous execution of 174 passing backend tests
+is retained as historical evidence.
+
+Both executions are reported separately to prevent
+double counting.
+
+### Latest regression summary
+
+| Test suite | Passed |
+|---|---:|
+| OWASP security regression | 32 |
+| Frontend regression | 75 |
+| Backend regression | 203 |
+| Total across separate suites | 310 |
+
+### Reproducibility
+
+Run from the repository root:
+
+    .venv/bin/python -m pytest services/api/tests/ -q --tb=short
+
+### Evidence
+
+[Backend coverage and regression results](evidence/38-backend-coverage.txt)
+
+Coverage measures exercised code within the configured
+scope. It does not establish complete security compliance.
