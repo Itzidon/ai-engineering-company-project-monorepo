@@ -1036,3 +1036,151 @@ These tests verify functional tool selection.
 Outbound destination enforcement remains pending.
 
 [Agent tool contract evidence](evidence/40-agent-tool-contract.txt)
+
+## 32. Continuous Server Hardening
+
+Security maintenance should continue throughout
+the application lifecycle.
+
+Recommended operational procedures:
+
+- Review authentication logs regularly.
+- Verify SSH key-based authentication.
+- Restrict administrative privileges.
+- Review file ownership and directory permissions.
+- Validate firewall policies after deployments.
+- Review exposed services and network bindings.
+- Maintain dependency updates.
+- Schedule recurring security assessments.
+
+These procedures constitute a maintenance plan.
+Continuous production enforcement remains unverified.
+
+## 33. OWASP 2021 and 2025 Alignment
+
+The original assessment retains the OWASP 2021
+classification consistent with the Brasaland briefing.
+
+The following mapping incorporates the 2025 edition
+covered in the training materials.
+
+| OWASP 2025 | Risk | Related 2021 category |
+|---|---|---|
+| A01 | Broken Access Control | A01 and A10 |
+| A02 | Security Misconfiguration | A05 |
+| A03 | Software Supply Chain Failures | A06 expanded |
+| A04 | Cryptographic Failures | A02 |
+| A05 | Injection | A03 |
+| A06 | Insecure Design | A04 |
+| A07 | Authentication Failures | A07 |
+| A08 | Software or Data Integrity Failures | A08 |
+| A09 | Security Logging and Alerting Failures | A09 |
+| A10 | Mishandling of Exceptional Conditions | New category |
+
+The mapping preserves historical findings and
+does not change their assessed severity.
+
+[OWASP Top 10:2025](https://top10.owasp.org/2025/)
+
+## 34. OWASP 2025 Evidence Mapping
+
+| Category | Available evidence | Remaining work |
+|---|---|---|
+| A01 | [MCP permissions](evidence/16-mcp-permissions.txt) | Authorization and destination enforcement |
+| A02 | [Redis isolation](evidence/11-redis-after.txt) | Production configuration |
+| A03 | [Dependency inventory](evidence/21-dependency-inventory.txt) | Supply chain review |
+| A04 | [Build protection](evidence/18-build-protection.txt) | TLS and secret lifecycle |
+| A05 | [Input validation](evidence/20-agent-validation-retry.txt) | Integrated injection protection |
+| A06 | [Human approval](evidence/30-human-approval.txt) | Business authorization enforcement |
+| A07 | [Backend security](evidence/32-backend-security-controls.txt) | Complete session lifecycle |
+| A08 | [RAG document integrity](evidence/35-rag-document-integrity.txt) | Artifact provenance |
+| A09 | [Agent logging](evidence/23-agent-logging.txt) | Centralized alerting |
+| A10 | [Timeout handling](evidence/37-tool-routing.txt) | Exception handling across components |
+
+Evidence links identify assessed controls.
+They do not establish complete category coverage.
+
+## 35. Exceptional Conditions and Safe Failure
+
+The application should handle unexpected failures
+without granting additional privileges or exposing
+sensitive information.
+
+Existing evidence includes:
+
+- Simulated MCP timeout fallback.
+- Invalid ticket request rejection.
+- Missing MCP credential rejection.
+- Structured incident lookup arguments.
+- Sensitive trace content minimization.
+
+Supporting evidence:
+
+- [External tool routing](evidence/37-tool-routing.txt)
+- [Security regression](evidence/39-security-regression.txt)
+- [Agent tool contract](evidence/40-agent-tool-contract.txt)
+
+Remaining validation:
+
+- Consistent error handling across services.
+- Safe failure of sensitive transactions.
+- Resource exhaustion controls.
+- Transaction consistency and recovery.
+- Production error monitoring.
+
+## 36. OWASP LLM Application Security 2026
+
+### Assessment approach
+
+The assessment considers untrusted inputs, access
+to sensitive information, external communication
+and irreversible business operations.
+
+Authorization and approval decisions should be
+enforced by deterministic application controls.
+
+### LLM Risk Register
+
+| ID | Risk | Current assessment |
+|---|---|---|
+| LLM01 | Prompt Injection | Direct and indirect injection tests on NIST branch |
+| LLM02 | Sensitive Information Disclosure | JSON trace minimization tested |
+| LLM03 | Excessive Agency | MCP permissions partially verified |
+| LLM04 | Supply Chain | Dependency inventory available |
+| LLM05 | Data and Model Poisoning | RAG document consistency verified |
+| LLM06 | Unbounded Consumption | Timeout tests and separate rate limiting implementation |
+| LLM07 | Misinformation | RAG retrieval available, factual accuracy requires evaluation |
+| LLM08 | Hidden Context Exposure | Credential and prompt isolation require verification |
+| LLM09 | Vector and Embedding Weaknesses | Vector isolation requires verification |
+| LLM10 | Improper Output Handling | Structured tool arguments tested, downstream validation pending |
+
+### Containment principles
+
+- Treat external content as untrusted.
+- Minimize sensitive information supplied to models.
+- Keep credentials outside model prompts.
+- Restrict tools to necessary capabilities.
+- Enforce authorization outside the language model.
+- Require explicit approval for high-impact actions.
+- Validate model outputs before downstream use.
+- Establish resource limits and monitoring.
+- Verify important claims against authoritative sources.
+
+### Cross-branch evidence
+
+- [Direct prompt injection tests](https://github.com/Itzidon/ai-engineering-company-project-monorepo/blob/feature/nist-security-practices/docs/nist/tests/test_prompt_injection.py)
+- [Indirect prompt injection tests](https://github.com/Itzidon/ai-engineering-company-project-monorepo/blob/feature/nist-security-practices/docs/nist/tests/test_indirect_injection.py)
+- [Human confirmation evidence](https://github.com/Itzidon/ai-engineering-company-project-monorepo/blob/feature/nist-security-practices/docs/nist/evidence/11-browser-confirmation.txt)
+
+These separate controls require integration review.
+Browser confirmation tests use simulated services.
+
+### Assessment limitations
+
+The risk register documents available evidence
+and outstanding validation requirements.
+
+It does not constitute certification or complete
+protection against LLM security risks.
+
+[OWASP Top 10 for LLM Applications 2026](https://genai.owasp.org/top-10-for-llm-applications-2026/)
