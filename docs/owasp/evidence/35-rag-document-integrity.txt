@@ -1,0 +1,11 @@
+Git reference: f6cb8e5da71c48334db81d69250f722fa782bcfb
+PASS: brasaland-loyalty-program.es.md
+SHA256: ab9f580402d04f29b091c83314f93fb6646966e2492ab0be0572e4bdd9daf841
+PASS: brasaland-waste-protocol.es.md
+SHA256: dae8b34307f35641103cd1cd4dc586c89ecdad78c897a9a13c135d8e877d3a9d
+PASS: brasaland-menu-allergens.es.md
+SHA256: 97640291e19eec3f672ba36f0b8145a967daa15177d773eeda1263bc509e1f1b
+PASS: brasaland-supplier-ordering.es.md
+SHA256: 7c9b8534e7404771df6ae6984194b505a6fbe05fb7db3130fe86daf7d1560cb8
+Documents verified: 4/4
+PASS: Git document consistency

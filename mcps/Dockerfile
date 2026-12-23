@@ -15,6 +15,9 @@ COPY packages/ ./packages/
 ENV PATH="/app/.venv/bin:$PATH"
 ENV PYTHONPATH=/app
 
+# Run MCP as a non-root user (least privilege)
+USER 10001:10001
+
 EXPOSE 8001
 
 CMD ["uvicorn", "mcps.brasaland.app:create_app", "--factory", "--host", "0.0.0.0", "--port", "8001"]

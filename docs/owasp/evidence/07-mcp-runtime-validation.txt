@@ -1,0 +1,8 @@
+=== BRASALAND - MCP RUNTIME VALIDATION ===
+Sun Dec 20 07:47:25 PM UTC 2026
+time="2026-12-20T19:47:25Z" level=warning msg="Found orphan containers (ai-engineering-company-project-monorepo-qdrant-1, ai-engineering-company-project-monorepo-backend-1, ai-engineering-company-project-monorepo-interfaces-1) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container ai-engineering-company-project-monorepo-mcp-run-4863257230bf Creating 
+ Container ai-engineering-company-project-monorepo-mcp-run-4863257230bf Created 
+Runtime UID: 10001
+PASS: MCP application initialized
+PASS: Non-root execution verified

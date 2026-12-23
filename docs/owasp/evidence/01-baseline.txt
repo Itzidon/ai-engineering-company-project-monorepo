@@ -1,0 +1,28 @@
+# BRASALAND - Security Baseline
+Fecha UTC: Sun Dec 20 07:29:11 PM UTC 2026
+Rama: feature/owasp-top10-audit
+Commit: 78eca0fe76b55ca9a9c8b9fed8b3d050262b6370
+--- Entorno de desarrollo ---
+vscode
+uid=1000(vscode) gid=1000(vscode) groups=1000(vscode),800(docker),996(pipx),997(python),998(nvm),1001(ssh)
+Linux
+--- Permisos de directorios ---
+drwxrwxrwx+ 4 vscode root 4096 Nov  3 09:29 agents
+drwxrwxrwx+ 7 vscode root 4096 Dec  8 13:10 data
+drwxrwxrwx+ 9 vscode root 4096 Dec 20 19:29 docs
+drwxrwxrwx+ 4 vscode root 4096 Dec 10 16:55 mcps
+drwxrwxrwx+ 9 vscode root 4096 Dec 19 21:36 services
+drwxrwxrwx+ 4 vscode root 4096 Dec  3 13:35 uis
+--- Versiones de herramientas ---
+Python 3.12.16
+Docker version 29.9.2-2, build a82e528901260c8df6073311379eac65f92db204
+Docker Compose version v5.7.0
+--- Configuración del proyecto ---
+docker-compose.mcp.yml
+docker-compose.yml
+docs/evidence/dev55/compose.test.yml
+infra/Dockerfile.nightly-export
+mcps/Dockerfile
+mcps/Dockerfile.dockerignore
+services/Dockerfile
+uis/Dockerfile

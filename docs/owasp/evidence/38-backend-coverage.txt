@@ -1,0 +1,42 @@
+........................................................................ [ 35%]
+........................................................................ [ 70%]
+...........................................................              [100%]
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/telemetry/_api.py:10
+  /workspaces/ai-engineering-company-project-monorepo/.venv/lib/python3.12/site-packages/fastapi/telemetry/_api.py:10: DeprecationWarning: The opentelemetry._logs module is deprecated since version 1.46.0 and will be removed in a future release. Use opentelemetry.logs instead.
+    from opentelemetry._logs import Logger, LoggerProvider, SeverityNumber
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.12.16-final-0 _______________
+
+Name                                     Stmts   Miss Branch BrPart  Cover   Missing
+------------------------------------------------------------------------------------
+packages/shared/incident_validation.py      28      0      2      0   100%
+packages/shared/incidents_analysis.py       75     46     38      3    37%   47, 50, 60-63, 69-146, 169-233
+services/api/__init__.py                     0      0      0      0   100%
+services/api/auth/__init__.py                0      0      0      0   100%
+services/api/auth/bootstrap_admin.py        39      7      6      1    82%   53-54, 56-57, 66-67, 71
+services/api/auth/models.py                 53      0      2      0   100%
+services/api/auth/password_reset.py         50      0     10      0   100%
+services/api/auth/security.py               36      0      8      0   100%
+services/api/auth/storage.py                76      0     12      0   100%
+services/api/database.py                    58      0      8      0   100%
+services/api/incident_database.py           36      1      6      1    95%   55
+services/api/incident_models.py              1      0      0      0   100%
+services/api/main.py                        73      0      4      0   100%
+services/api/models.py                      41      0      2      0   100%
+services/api/routes/__init__.py              0      0      0      0   100%
+services/api/routes/auth.py                 67      0      8      0   100%
+services/api/routes/incidents.py            61      0     14      0   100%
+services/api/routes/profiles.py             18      0      4      0   100%
+services/api/routes/suppliers.py            45      0     16      0   100%
+services/api/routes/telemetry.py           135     10     20      3    92%   109, 176-181, 266, 315-317, 328
+services/api/routes/users.py                45      0     12      0   100%
+services/api/seed.py                        31      4      6      1    86%   187-192, 198
+------------------------------------------------------------------------------------
+TOTAL                                      968     68    178      9    91%
+Coverage HTML written to dir htmlcov
+Coverage JSON written to file coverage.json
+Required test coverage of 70% reached. Total coverage: 91.36%
+203 passed, 1 warning in 87.57s (0:01:27)

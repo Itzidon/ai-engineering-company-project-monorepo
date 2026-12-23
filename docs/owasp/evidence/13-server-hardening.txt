@@ -1,0 +1,15 @@
+=== BRASALAND - SERVER HARDENING ===
+Sun Dec 20 07:57:28 PM UTC 2026
+=== Dedicated operational user ===
+uid=1001(brasaland) gid=1001(brasaland) groups=1001(brasaland)
+PASS: Dedicated non-root user
+=== SSH configuration ===
+permitrootlogin no
+PASS: SSH root login disabled in configuration
+=== Directory permissions ===
+root brasaland 750 /opt/brasaland/app
+brasaland brasaland 750 /var/log/brasaland
+root root 700 /etc/brasaland
+PASS: Directory permissions verified
+=== Access control ===
+PASS: Access restrictions verified

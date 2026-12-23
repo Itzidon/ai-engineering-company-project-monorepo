@@ -1,0 +1,57 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.1.1, pluggy-1.6.0 -- /workspaces/ai-engineering-company-project-monorepo/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspaces/ai-engineering-company-project-monorepo
+configfile: pyproject.toml
+plugins: platformdirs-4.14.9, cov-7.1.0, langsmith-0.16.10, anyio-4.15.1, asyncio-1.5.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 40 items
+
+docs/owasp/tests/test_agent_logging.py::TestAgentLogging::test_error_logging PASSED [  2%]
+docs/owasp/tests/test_agent_logging.py::TestAgentLogging::test_execution_duration PASSED [  5%]
+docs/owasp/tests/test_agent_logging.py::TestAgentLogging::test_execution_identifier PASSED [  7%]
+docs/owasp/tests/test_agent_logging.py::TestAgentLogging::test_execution_timestamp PASSED [ 10%]
+docs/owasp/tests/test_agent_logging.py::TestAgentLogging::test_log_persistence PASSED [ 12%]
+docs/owasp/tests/test_agent_request_validation.py::test_invalid_ticket_does_not_invoke_mcp[Estado del ticket] PASSED [ 15%]
+docs/owasp/tests/test_agent_request_validation.py::test_invalid_ticket_does_not_invoke_mcp[Consultar incidencia] PASSED [ 17%]
+docs/owasp/tests/test_agent_request_validation.py::test_invalid_ticket_does_not_invoke_mcp[Estado del ticket 0] PASSED [ 20%]
+docs/owasp/tests/test_agent_request_validation.py::test_invalid_ticket_does_not_invoke_mcp[] PASSED [ 22%]
+docs/owasp/tests/test_agent_validation.py::TestAgentValidation::test_empty_question PASSED [ 25%]
+docs/owasp/tests/test_agent_validation.py::TestAgentValidation::test_excessive_length PASSED [ 27%]
+docs/owasp/tests/test_agent_validation.py::TestAgentValidation::test_maximum_length PASSED [ 30%]
+docs/owasp/tests/test_agent_validation.py::TestAgentValidation::test_missing_question PASSED [ 32%]
+docs/owasp/tests/test_agent_validation.py::TestAgentValidation::test_valid_question PASSED [ 35%]
+docs/owasp/tests/test_agent_validation.py::TestAgentValidation::test_whitespace_question PASSED [ 37%]
+docs/owasp/tests/test_build_protection.py::TestBuildProtection::test_environment_file_exclusion PASSED [ 40%]
+docs/owasp/tests/test_build_protection.py::TestBuildProtection::test_environment_variants PASSED [ 42%]
+docs/owasp/tests/test_build_protection.py::TestBuildProtection::test_git_metadata_exclusion PASSED [ 45%]
+docs/owasp/tests/test_build_protection.py::TestBuildProtection::test_mcp_default_exclusion PASSED [ 47%]
+docs/owasp/tests/test_build_protection.py::TestBuildProtection::test_nested_environment_files PASSED [ 50%]
+docs/owasp/tests/test_hardening.py::TestSecurityHardening::test_backend_internal_redis PASSED [ 52%]
+docs/owasp/tests/test_hardening.py::TestSecurityHardening::test_evidence_files PASSED [ 55%]
+docs/owasp/tests/test_hardening.py::TestSecurityHardening::test_hardening_report PASSED [ 57%]
+docs/owasp/tests/test_hardening.py::TestSecurityHardening::test_mcp_non_root PASSED [ 60%]
+docs/owasp/tests/test_hardening.py::TestSecurityHardening::test_redis_internal_network PASSED [ 62%]
+docs/owasp/tests/test_hardening.py::TestSecurityHardening::test_redis_no_published_ports PASSED [ 65%]
+docs/owasp/tests/test_hardening.py::TestSecurityHardening::test_worker_internal_redis PASSED [ 67%]
+docs/owasp/tests/test_mcp_configuration.py::test_missing_token_rejected PASSED [ 70%]
+docs/owasp/tests/test_mcp_configuration.py::test_empty_token_rejected PASSED [ 72%]
+docs/owasp/tests/test_mcp_configuration.py::test_default_mcp_destination PASSED [ 75%]
+docs/owasp/tests/test_mcp_configuration.py::test_configured_mcp_destination PASSED [ 77%]
+docs/owasp/tests/test_mcp_permissions.py::TestMCPPermissions::test_agent_read_only PASSED [ 80%]
+docs/owasp/tests/test_mcp_permissions.py::TestMCPPermissions::test_inventory_viewer PASSED [ 82%]
+docs/owasp/tests/test_mcp_permissions.py::TestMCPPermissions::test_no_permissions PASSED [ 85%]
+docs/owasp/tests/test_mcp_permissions.py::TestMCPPermissions::test_ticket_manager PASSED [ 87%]
+docs/owasp/tests/test_trace_privacy.py::TestTracePrivacy::test_answer_not_stored PASSED [ 90%]
+docs/owasp/tests/test_trace_privacy.py::TestTracePrivacy::test_error_privacy PASSED [ 92%]
+docs/owasp/tests/test_trace_privacy.py::TestTracePrivacy::test_metadata_preserved PASSED [ 95%]
+docs/owasp/tests/test_trace_privacy.py::TestTracePrivacy::test_question_not_stored PASSED [ 97%]
+docs/owasp/tests/test_trace_privacy.py::TestTracePrivacy::test_response_preserved PASSED [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/telemetry/_api.py:10
+  /workspaces/ai-engineering-company-project-monorepo/.venv/lib/python3.12/site-packages/fastapi/telemetry/_api.py:10: DeprecationWarning: The opentelemetry._logs module is deprecated since version 1.46.0 and will be removed in a future release. Use opentelemetry.logs instead.
+    from opentelemetry._logs import Logger, LoggerProvider, SeverityNumber
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 40 passed, 1 warning in 7.00s =========================

@@ -1,0 +1,55 @@
+=== BRASALAND DEPENDENCY INVENTORY ===
+
+=== BACKEND AND AI ===
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pydantic[email]>=2.7
+tinydb>=4.8
+python-jose[cryptography]>=3.5.0
+libpass[bcrypt]>=1.9.3
+python-multipart>=0.0.32
+resend>=2.49.1
+python-dotenv>=1.2.4
+sqlmodel>=0.0.48
+psycopg2-binary>=2.9.13
+psycopg[binary]>=3.3.7
+pandas>=3.1.1
+jsonschema>=4.26.0
+prefect>=3,<4
+celery>=5.7.0
+redis>=8.2.0
+flower>=2.2.0
+scikit-learn>=1.9.1
+matplotlib>=3.11.2
+statsmodels>=0.15.0
+scipy>=1.17.1
+qdrant-client>=1.20.0
+openai>=3.66.0
+langgraph>=1.2.25
+langgraph-checkpoint-sqlite>=3.1.3
+fastmcp>=3,<4
+mcpauth==0.2.0b1
+langchain-mcp-adapters==0.3.1
+mcp>=1.24,<2
+
+=== PYTHON LOCKFILE ===
+Locked packages: 220
+
+=== WEBSITE ===
+next: 16.3.8
+react: 19.2.8
+react-dom: 19.2.8
+Lockfile version: 3
+Package entries: 55
+
+=== BACKOFFICE ===
+next: 16.3.8
+react: 19.2.8
+react-dom: 19.2.8
+ajv: ^8.17.1
+ajv-formats: ^3.0.1
+Lockfile version: 3
+Package entries: 647
+
+PASS: Dependency inventory generated
+Backend, frontend and AI dependency manifests reviewed
