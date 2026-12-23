@@ -1184,3 +1184,89 @@ It does not constitute certification or complete
 protection against LLM security risks.
 
 [OWASP Top 10 for LLM Applications 2026](https://genai.owasp.org/top-10-for-llm-applications-2026/)
+
+## 37. Consolidated Security Remediation Evidence
+
+### 37.1 Remediation overview
+
+| Finding | Before | After | Severity |
+|---|---|---|---|
+| SEC-001 | MCP UID 0 | UID 10001 | Medium |
+| SEC-002 | Redis host port mapping | No published ports | Low |
+| SEC-003 | Conversation content persisted | Operational metadata only | Medium |
+
+### 37.2 MCP least privilege
+
+The MCP service previously executed with unnecessary
+root privileges inside its container.
+
+The remediation introduces a dedicated non-root
+execution identity while preserving application startup.
+
+- [Before](evidence/04-mcp-before.txt)
+- [After](evidence/05-mcp-after.txt)
+- [Runtime validation](evidence/07-mcp-runtime-validation.txt)
+
+### 37.3 Redis network isolation
+
+The original Redis configuration published its port
+on the host loopback interface.
+
+The updated configuration removes host port publication
+while preserving internal connectivity.
+
+- [Before](evidence/10-redis-before.txt)
+- [After](evidence/11-redis-after.txt)
+
+### 37.4 AI conversation privacy
+
+Synthetic execution traces were evaluated before
+and after implementing data minimization.
+
+| Data field | Before | After |
+|---|---|---|
+| Customer question | Stored | Excluded |
+| Generated answer | Stored | Excluded |
+| Execution ID | Stored | Preserved |
+| Timestamp | Stored | Preserved |
+| Execution status | Stored | Preserved |
+
+The remediation reduces unnecessary retention of
+conversation content while preserving operational
+metadata for troubleshooting.
+
+- [Before](evidence/24-privacy-before.txt)
+- [After](evidence/25-privacy-after.txt)
+- [Regression results](evidence/26-privacy-regression.txt)
+- [Privacy tests](tests/test_trace_privacy.py)
+
+### 37.5 Server hardening verification
+
+| Control | Observed result |
+|---|---|
+| SSH root login configuration | Disabled |
+| Dedicated operational user | brasaland |
+| Application directory | 750 |
+| Log directory | 750 |
+| Configuration directory | 700 |
+| IPv4 INPUT policy | DROP |
+| IPv4 FORWARD policy | DROP |
+| SSH firewall access | Restricted source range |
+| HTTPS firewall rule | TCP 443 allowed |
+
+- [Server hardening evidence](evidence/13-server-hardening.txt)
+- [Firewall simulation](evidence/14-firewall-dry-run.txt)
+- [Firewall runtime evidence](evidence/15-firewall-runtime.txt)
+
+### 37.6 Scope and acceptance limitations
+
+The three remediations have documented before-and-after
+evidence within the assessed development environment.
+
+Severity ratings reflect the available evidence and
+observed exposure.
+
+The assessment does not establish two critical-severity
+findings or production-wide security assurance.
+
+Final acceptance remains subject to technical review.
