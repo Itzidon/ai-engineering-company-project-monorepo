@@ -8,6 +8,7 @@ import os
 
 from services.agent.auth_context import backend_token
 from services.agent.mcp_client import invoke_mcp_tool
+from services.agent.guardrails import sanitize_inventory, record_event
 
 
 def extract_product(question: str):
@@ -52,8 +53,7 @@ def inventory_node(state):
         elif isinstance(result, str):
             result = json.loads(result)
 
-        if not isinstance(result, list):
-            raise ValueError("Respuesta MCP no valida")
+        result = sanitize_inventory(result)
 
         return {
             "inventory_result": {
@@ -63,7 +63,9 @@ def inventory_node(state):
             }
         }
 
-    except Exception:
+    except Exception as exc:
+        if isinstance(exc, (ValueError, TypeError, KeyError, IndexError, OverflowError)):
+            record_event("external_mcp", "structural", "block")
         return {
             "inventory_result": {
                 "status": "unavailable",

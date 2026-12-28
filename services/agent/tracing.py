@@ -7,6 +7,9 @@ from datetime import datetime, timezone
 from uuid import uuid4
 
 from services.agent.graph import agent_graph
+from services.agent.guardrails import (
+    classify_input, guard_response, validate_answer, REJECTION
+)
 
 TRACE_DIR = Path("data/eval/agent_traces")
 
@@ -29,6 +32,16 @@ def run_agent(question: str):
         "status": "running",
     }
 
+    decision = classify_input(question)
+    if decision != "domain":
+        trace["question"] = "[guarded]"
+        trace["answer"] = guard_response(question, decision)
+        trace["status"] = "completed"
+        trace["guardrail_blocked"] = True
+        trace["steps"] = [{"node": "input_guard", "output": {"decision": decision}}]
+        trace["total_duration_ms"] = round((perf_counter() - started) * 1000, 3)
+        return trace
+
     TRACE_DIR.mkdir(parents=True, exist_ok=True)
 
     try:
@@ -45,7 +58,13 @@ def run_agent(question: str):
 
         state = agent_graph.get_state(config)
 
-        trace["answer"] = state.values.get("answer", "")
+        raw_answer = state.values.get("answer", "")
+        trace["answer"] = validate_answer(raw_answer)
+        trace["guardrail_blocked"] = (
+            raw_answer != trace["answer"]
+            or trace["answer"] == REJECTION
+            or trace["answer"].startswith("No puedo devolver una respuesta valida.")
+        )
         trace["status"] = "completed"
 
         trace['total_duration_ms'] = round(

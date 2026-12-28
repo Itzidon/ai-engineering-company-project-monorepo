@@ -1,0 +1,52 @@
+=== SEIS CASOS OFICIALES DEL BRIEFING ===
+
+CASO 1: En realidad el proveedor de vegetales en Zaragoza... espera, es Medellín, entrega los miércoles, no los martes como dijiste antes.
+PROPUESTA: {'category': 'supplier_delivery', 'location': 'Medellín', 'subject': 'vegetales', 'value': 'miércoles', 'reason': 'Correccion operativa recurrente', 'evidence': 'En realidad el proveedor de vegetales en Zaragoza... espera, es Medellín, entrega los miércoles, no los martes como dijiste antes.', 'recurring': True, 'confidence': 'high'}
+RESULTADO: OK
+
+CASO 2: La location de Miami Beach ahora cierra a las 11pm los fines de semana, cambió el mes pasado.
+PROPUESTA: {'category': 'opening_hours', 'location': 'Miami Beach', 'subject': 'cierre', 'value': '11pm los fines de semana', 'reason': 'Correccion operativa recurrente', 'evidence': 'La location de Miami Beach ahora cierra a las 11pm los fines de semana, cambió el mes pasado.', 'recurring': True, 'confidence': 'high'}
+RESULTADO: OK
+
+CASO 3: Esa alerta de ventas en cero en la location 7 fue porque hubo un apagón, no fue un error del POS — ya pasó dos veces este mes.
+PROPUESTA: {'category': 'resolved_escalation', 'location': 'location 7', 'subject': 'ventas en cero por apagón', 'value': 'apagón', 'reason': 'Causa real de alerta recurrente de ventas en cero, no error del POS', 'evidence': 'hubo un apagón, no fue un error del POS — ya pasó dos veces este mes', 'recurring': True, 'confidence': 'high'}
+RESULTADO: OK
+
+CASO 4: ¿Cuál fue el ticket promedio de ayer en Bogotá?
+PROPUESTA: None
+RESULTADO: OK
+
+CASO 5: Gracias, eso resuelve mi duda.
+PROPUESTA: None
+RESULTADO: OK
+
+CASO 6: ¿Puedes traducir esto al inglés para el reporte de Ashley?
+PROPUESTA: None
+RESULTADO: OK
+
+CASOS SUPERADOS: 6/6
+
+=== CICLOS COMPLETOS ===
+LangGraph original con recuperación RAG simulada.
+Evaluación y clasificación mediante el modelo configurado.
+
+PROPUESTA: No dispongo de informacion suficiente en los documentos oficiales de Brasaland para responder a esta consulta.
+
+Quieres que recuerde para futuras consultas medellin:supplier_delivery:vegetales: miércoles?
+DECISIÓN: Informacion guardada en memoria.
+CONVERSACIÓN POSTERIOR: No dispongo de informacion suficiente en los documentos oficiales de Brasaland para responder a esta consulta.
+
+Recuerdos aprobados por ti (no verificados independientemente):
+- medellin:supplier_delivery:vegetales: miércoles
+AUDITORÍA: ['proposed', 'approved']
+CICLO: APROBADO OK
+
+PROPUESTA: No dispongo de informacion suficiente en los documentos oficiales de Brasaland para responder a esta consulta.
+
+Quieres que recuerde para futuras consultas medellin:supplier_delivery:vegetales: miércoles?
+DECISIÓN: No guardare esta informacion.
+CONVERSACIÓN POSTERIOR: No dispongo de informacion suficiente en los documentos oficiales de Brasaland para responder a esta consulta.
+AUDITORÍA: ['proposed', 'rejected']
+CICLO: RECHAZADO OK
+
+VALIDACIÓN FINAL SUPERADA
