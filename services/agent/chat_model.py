@@ -5,10 +5,13 @@ import os
 from openai import AsyncOpenAI
 
 from data.pipelines.rag import generation_parameters
+from services.rag_content_policy import safe_context
+from services.agent.guardrails import SYSTEM_PROMPT
 
 
 async def stream_model(question, context):
 
+    context = safe_context(context)
     if not context:
         return
 
@@ -22,6 +25,7 @@ async def stream_model(question, context):
         parameters = generation_parameters(
             question,
             context,
+            agent_system_prompt=SYSTEM_PROMPT,
         )
 
         stream = await client.chat.completions.create(

@@ -16,7 +16,12 @@ def test_ticket_tool_contract(ticket_id, monkeypatch):
     with patch(
         "services.agent.ticket_nodes.invoke_mcp_tool",
         new_callable=AsyncMock,
-        return_value={"id": ticket_id}
+        return_value={
+            "id": ticket_id, "status": "open", "category": "supply_issue",
+            "origin": "branch", "branch": "central",
+            "created_at": "2026-07-01T10:00:00+00:00",
+            "updated_at": "2026-07-01T10:00:00+00:00",
+        }
     ) as mock_tool:
 
         result = ticket_node({

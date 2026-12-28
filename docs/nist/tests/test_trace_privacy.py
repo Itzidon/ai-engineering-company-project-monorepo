@@ -24,7 +24,7 @@ class TestTracePrivacy(unittest.TestCase):
         self.graph = graph.start()
         self.addCleanup(graph.stop)
 
-        self.question = "demo@example.invalid"
+        self.question = "Estado del ticket 3456"
         self.answer = "Synthetic answer ABC123"
 
         self.graph.stream.return_value = [
@@ -39,6 +39,13 @@ class TestTracePrivacy(unittest.TestCase):
         files = list(self.folder.glob("*.json"))
         self.assertEqual(len(files), 1)
         return files[0].read_text()
+
+    def test_personal_data_stops_before_graph(self):
+        result = tracing.run_agent("demo@example.invalid")
+        self.graph.stream.assert_not_called()
+        self.assertTrue(result["guardrail_blocked"])
+        for path in self.folder.glob("*.json"):
+            self.assertNotIn("demo@example.invalid", path.read_text())
 
     def test_question_not_stored(self):
         tracing.run_agent(self.question)

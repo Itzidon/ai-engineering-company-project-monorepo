@@ -35,7 +35,7 @@ class TestAgentLogging(unittest.TestCase):
         self.graph.get_state.return_value = state
 
     def execute_agent(self):
-        return tracing.run_agent("Synthetic test question")
+        return tracing.run_agent("Cuanto stock de arroz queda?")
 
     def test_execution_identifier(self):
         result = self.execute_agent()

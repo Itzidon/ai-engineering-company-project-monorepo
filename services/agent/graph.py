@@ -42,7 +42,6 @@ from services.agent.combined_nodes import (
 )
 from services.agent.routing import detect_sources, rag_question
 from services.agent.decision_audit import audit_decision
-from services.rag_content_policy import safe_context as filter_context
 from services.agent.guardrails import classify_input, guard_response
 
 from services.agent.guardrails import (
@@ -130,7 +129,7 @@ def retrieve_node(state: AgentState):
         k=5,
         min_score=float(os.getenv("RAG_MIN_SCORE", "0.45")),
     )
-    return {"context": filter_context(sanitize_rag_context(context))}
+    return {"context": sanitize_rag_context(context)}
 
 
 def route_context(state: AgentState):

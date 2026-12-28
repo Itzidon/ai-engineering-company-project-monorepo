@@ -3,7 +3,7 @@ import { confirmSupplierStatus } from "../app/suppliers/confirmation";
 
 describe("Supplier human confirmation", () => {
   it("allows confirmed suspension", () => {
-    const confirm = jest.fn(() => true);
+    const confirm = jest.fn<(message: string) => boolean>(() => true);
     expect(confirmSupplierStatus("Demo", true, confirm)).toBe(true);
     expect(confirm).toHaveBeenCalledWith(
       expect.stringContaining("suspender")
@@ -15,7 +15,7 @@ describe("Supplier human confirmation", () => {
   });
 
   it("allows confirmed activation", () => {
-    const confirm = jest.fn(() => true);
+    const confirm = jest.fn<(message: string) => boolean>(() => true);
     expect(confirmSupplierStatus("Demo", false, confirm)).toBe(true);
     expect(confirm).toHaveBeenCalledWith(
       expect.stringContaining("activar")
@@ -27,7 +27,7 @@ describe("Supplier human confirmation", () => {
   });
 
   it("identifies the affected supplier", () => {
-    const confirm = jest.fn(() => true);
+    const confirm = jest.fn<(message: string) => boolean>(() => true);
     confirmSupplierStatus("Proveedor Demo", true, confirm);
     expect(confirm).toHaveBeenCalledWith(
       expect.stringContaining("Proveedor Demo")

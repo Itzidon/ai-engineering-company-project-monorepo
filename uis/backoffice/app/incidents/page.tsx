@@ -215,11 +215,6 @@ export default function IncidentsPage() {
           Registra incidencias, consulta su estado y supervisa
           los restaurantes.
         </p>
-        <nav aria-label="Módulos de Brasaland">
-          <a href="/suppliers">Ir a proveedores</a> ·{" "}
-          <a href="/rfps">Solicitudes de propuesta</a> ·{" "}
-          <a href="/chat">Asistente de operaciones</a>
-        </nav>
       </header>
 
       {notice && (

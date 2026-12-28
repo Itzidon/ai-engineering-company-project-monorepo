@@ -36,3 +36,31 @@ button:disabled {
   opacity: 0.55;
   cursor: not-allowed;
 }
+
+.moduleNav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 12px clamp(12px, 3vw, 48px);
+  background: #30221d;
+}
+.moduleNav a {
+  color: #fff5ec;
+  text-decoration: none;
+  padding: 8px 10px;
+  font-size: 14px;
+  border-radius: 6px;
+}
+.moduleNav .brandLink {
+  font-size: 19px;
+  font-weight: 750;
+  margin-right: 12px;
+}
+.moduleNav a[aria-current], .moduleNav a:hover {
+  background: #ffdbb6;
+  color: #30221d;
+}
+.moduleNav a:focus-visible {
+  outline: 2px solid #ffdbb6;
+}

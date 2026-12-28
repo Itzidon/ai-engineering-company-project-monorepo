@@ -65,7 +65,11 @@ def test_valid_input(endpoint, question, expected):
         assert response.status_code == 200
 
         if endpoint == "/agent/query":
-            agent.assert_called_once_with(expected)
+            assert routes.AgentRequest(question=question).question == expected
+            if expected == "Inventario":
+                agent.assert_called_once_with(expected)
+            else:
+                agent.assert_not_called()
             rag.assert_not_called()
         else:
             rag.assert_called_once_with(expected)
