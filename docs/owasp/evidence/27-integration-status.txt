@@ -1,0 +1,8 @@
+=== BRASALAND INTEGRATION STATUS ===
+feature/agent-memory: REVIEW REQUIRED
+feature/agent-guardrails: REVIEW REQUIRED
+feature/rfp-intake: REVIEW REQUIRED
+feature/rfp-response-generation: REVIEW REQUIRED
+feature/rfp-approval-completion: REVIEW REQUIRED
+feature/sse-notifications: REVIEW REQUIRED
+feature/websocket-chat: REVIEW REQUIRED

@@ -1,0 +1,9 @@
+test_agent_read_only (__main__.TestMCPPermissions.test_agent_read_only) ... ok
+test_inventory_viewer (__main__.TestMCPPermissions.test_inventory_viewer) ... ok
+test_no_permissions (__main__.TestMCPPermissions.test_no_permissions) ... ok
+test_ticket_manager (__main__.TestMCPPermissions.test_ticket_manager) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.011s
+
+OK

@@ -1,0 +1,8 @@
+=== TRACE PRIVACY ASSESSMENT ===
+Synthetic data only
+Question stored: False
+Answer stored: False
+Execution ID stored: True
+Timestamp stored: True
+Status stored: True
+PASS: Conversation content excluded

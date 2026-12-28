@@ -1,0 +1,7 @@
+Frontend port: 3000
+Local binding: True
+Frontend port: 3001
+Local binding: True
+PASS: Website local binding
+PASS: Backoffice local binding
+Scope: Docker Compose configuration

@@ -1,0 +1,4 @@
+=== BRASALAND - MCP AUTHENTICATION TEST ===
+Sun Dec 20 07:49:30 PM UTC 2026
+HTTP STATUS: 401
+PASS: Unauthenticated request rejected

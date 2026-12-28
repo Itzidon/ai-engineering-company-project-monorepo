@@ -1,0 +1,16 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.1.1, pluggy-1.6.0 -- /workspaces/ai-engineering-company-project-monorepo/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspaces/ai-engineering-company-project-monorepo
+configfile: pyproject.toml
+plugins: platformdirs-4.14.9, cov-7.1.0, langsmith-0.16.10, anyio-4.15.1, asyncio-1.5.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 5 items
+
+tests/pipelines/test_rag.py::test_retrieve_filters_low_scores PASSED     [ 20%]
+tests/pipelines/test_rag.py::test_retrieve_empty PASSED                  [ 40%]
+tests/pipelines/test_rag.py::test_query_returns_generated_answer PASSED  [ 60%]
+tests/pipelines/test_rag.py::test_query_without_context PASSED           [ 80%]
+tests/pipelines/test_rag.py::test_reject_invented_numbers PASSED         [100%]
+
+============================== 5 passed in 1.80s ===============================

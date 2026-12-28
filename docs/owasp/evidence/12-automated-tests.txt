@@ -1,0 +1,12 @@
+test_backend_internal_redis (__main__.TestSecurityHardening.test_backend_internal_redis) ... ok
+test_evidence_files (__main__.TestSecurityHardening.test_evidence_files) ... ok
+test_hardening_report (__main__.TestSecurityHardening.test_hardening_report) ... ok
+test_mcp_non_root (__main__.TestSecurityHardening.test_mcp_non_root) ... ok
+test_redis_internal_network (__main__.TestSecurityHardening.test_redis_internal_network) ... ok
+test_redis_no_published_ports (__main__.TestSecurityHardening.test_redis_no_published_ports) ... ok
+test_worker_internal_redis (__main__.TestSecurityHardening.test_worker_internal_redis) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.082s
+
+OK

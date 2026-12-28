@@ -22,7 +22,7 @@ router = APIRouter(
 
 
 class AgentRequest(BaseModel):
-    question: str
+    question: str = Field(min_length=1, max_length=2000, pattern=r"\S")
     memory_enabled: bool = False
     language: Literal["es", "en"] = "es"
     conversation_id: str | None = Field(
