@@ -5,6 +5,7 @@ import logging
 from fastapi import APIRouter, HTTPException, Header, Depends
 from pydantic import BaseModel, Field
 from typing import Literal
+from services.agent.chat_socket import router as chat_router
 from services.api.auth.security import get_current_user
 from services.agent.memory.store import MemoryStore
 from services.agent.harness import run_guarded_turn
@@ -41,6 +42,7 @@ def agent_query(
     request: AgentRequest,
     authorization: str | None = Header(default=None),
 ):
+
     token = None
 
     if authorization:
@@ -119,3 +121,6 @@ def security_summary(user=Depends(get_current_user)):
         )
 
     return {"guardrails": guardrail_summary()}
+
+
+router.include_router(chat_router)
