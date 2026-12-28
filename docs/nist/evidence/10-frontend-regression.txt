@@ -1,0 +1,15 @@
+
+> brasaland-application@0.1.0 test
+> jest --runInBand --no-color
+
+PASS tests/telemetry.test.ts
+PASS tests/suppliers-api.test.ts
+PASS tests/incidents-api.test.ts
+PASS tests/inventory-telemetry.test.ts
+PASS tests/supplier-confirmation.test.ts
+
+Test Suites: 5 passed, 5 total
+Tests:       80 passed, 80 total
+Snapshots:   0 total
+Time:        3.457 s
+Ran all test suites.

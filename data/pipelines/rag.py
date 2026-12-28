@@ -2,6 +2,7 @@
 
 import os
 import json
+from services.rag_content_policy import safe_context
 import re
 
 from data.process.rag import (
@@ -107,6 +108,7 @@ def generate_answer(
     *, agent_system_prompt=None,
 ) -> str:
 
+    context = safe_context(context)
 
     if not context:
         return NO_CONTEXT

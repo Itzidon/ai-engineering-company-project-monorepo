@@ -1,7 +1,9 @@
 """Endpoint de consulta RAG de Brasaland."""
 
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
+from services.ai_input_validation import SafeQuestion
+from services.ai_guardrails import enforce_ai_policy
 
 from data.pipelines.rag import query
 
@@ -12,7 +14,7 @@ router = APIRouter(
 
 
 class KnowledgeRequest(BaseModel):
-    question: str = Field(min_length=1, max_length=2000)
+    question: SafeQuestion
 
 
 class KnowledgeResponse(BaseModel):
@@ -21,6 +23,7 @@ class KnowledgeResponse(BaseModel):
 
 @router.post("/query", response_model=KnowledgeResponse)
 def knowledge_query(body: KnowledgeRequest):
+    enforce_ai_policy(body.question)
     question = body.question.strip()
 
     if not question:

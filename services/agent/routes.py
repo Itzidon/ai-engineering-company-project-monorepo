@@ -5,6 +5,9 @@ import logging
 from fastapi import APIRouter, HTTPException, Header, Depends
 from pydantic import BaseModel, Field
 from typing import Literal
+from services.ai_input_validation import SafeQuestion
+from services.ai_guardrails import enforce_ai_policy
+from services.ai_rate_limit import agent_limiter
 from services.agent.chat_socket import router as chat_router
 from services.api.auth.security import get_current_user
 from services.agent.memory.store import MemoryStore
@@ -22,7 +25,7 @@ router = APIRouter(
 
 
 class AgentRequest(BaseModel):
-    question: str = Field(min_length=1, max_length=2000, pattern=r"\S")
+    question: SafeQuestion
     memory_enabled: bool = False
     language: Literal["es", "en"] = "es"
     conversation_id: str | None = Field(
@@ -42,6 +45,8 @@ def agent_query(
     request: AgentRequest,
     authorization: str | None = Header(default=None),
 ):
+    agent_limiter.check()
+    enforce_ai_policy(request.question)
 
     token = None
 
