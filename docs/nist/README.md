@@ -11,6 +11,10 @@
 
 ## 1. AI systems inventory
 
+Itziar Dondiz maintains the assessment and its test evidence for this submission.
+The team listed for each component is the proposed operational owner.
+The tech lead should confirm the team or record a replacement before sign-off.
+
 | Component | Proposed owner | Main responsibility |
 |---|---|---|
 | Manager Support Agent | AI Engineering | Operational assistance |
@@ -82,7 +86,34 @@ Brasaland retains responsibility for application controls.
 - Brasa Points adjustments or cancellations.
 - Supplier deactivation and status changes.
 
-Implementation and enforcement require verification.
+### Decision by operation
+
+| Operation | Evidence on this branch | Required before enabling writes |
+|---|---|---|
+| Bulk campaigns | No campaign sender identified. An unintended send could reach many customers. | Marketing must review the final audience and message. Cancellation must send nothing. |
+| Supplier purchases | The inventory orders view lists stock movements. No purchase execution path or approved threshold was identified. An unintended purchase could commit funds. | Procurement must define the threshold. Require approval above it and test below, at and above the boundary. |
+| Brasa Points | No balance mutation path identified. Incorrect adjustments could change customer benefits. | Customer Operations must confirm the account, amount and reason before an adjustment or cancellation. |
+| Supplier status | The backoffice asks for confirmation before submitting a change. Both supplier route prefixes require authentication. | Verify server-side permissions and approval for the specific change. Authentication alone cannot establish consent. |
+
+The [MCP policy](../../services/agent/tool_policy.py) permits incident and inventory reads only.
+[Regression tests](tests/test_sensitive_actions.py) check representative action names with and without a caller-supplied confirmation flag.
+Denying a tool call prevents an agent write. It does not demonstrate human approval in a separate business application.
+For every future write path, test cancellation, missing approval, unauthorized users and an approved request against the actual handler.
+
+### Credential review
+
+At commit `01b0cfe`, the source review covered 194 tracked code and configuration files.
+A targeted literal and environment-variable check covered the 153 paths without "test" in the path.
+No live credential was confirmed by this check. Examples of verified sources follow.
+
+| Consumer | Source |
+|---|---|
+| [RAG](../../data/process/rag.py) | Environment variable `RAG_API_KEY` |
+| [API signing](../../services/api/auth/security.py) | `JWT_SECRET_KEY` from the environment, required |
+| [MCP backend](../../mcps/brasaland/backend.py) | Environment variable `MCP_BACKEND_PASSWORD` |
+| [MCP clients](../../infra/mcp/brasaland-realm.json) | Four environment placeholders supplied through [Compose](../../docker-compose.mcp.yml) |
+
+This targeted review cannot certify all secrets. Before release, review test fixtures, artifacts, deployment settings and repository history with redacted output. Rotate any exposed credential at the issuer.
 
 ## 7. Integration status
 
@@ -99,6 +130,15 @@ or security compliance.
 [Official Brasaland briefing](https://github.com/4GeeksAcademy/ai-engineering-syllabus/blob/main/content/contexts/cybersecurity-analysis/brasaland-BRIEFING.md)
 
 ## 9. NIST CSF 2.0 assessment
+
+| Function | Priority | Action and acceptance evidence |
+|---|---|---|
+| Govern | P0 | Record an accepted operational owner for each of the 15 entries. |
+| Identify | P0 | Match each entry to a deployed revision or label it pending integration. |
+| Protect | P0 | Keep writes disabled for the agent and verify approval at each sensitive business handler before enabling it. |
+| Detect | P1 | Trigger a test denial and verify the alert contains a reason without customer data. |
+| Respond | P2 | Rehearse a credential exposure and record the time to revoke the test credential. |
+| Recover | P2 | Restore an isolated backup and record integrity and regression results. |
 
 ### GOVERN (GV)
 
@@ -299,6 +339,16 @@ The tests verify that:
 
 Authentication and API responses were simulated.
 These results do not establish production authorization.
+
+### Additional read-only policy check
+
+Run from the repository root with Python 3.
+
+    python -B -m unittest discover -s docs/nist/tests -p test_sensitive_actions.py -v
+
+Six tests passed in isolation against the policy at `01b0cfe`.
+Five cases deny writes and one checks both permitted reads. No network calls or live transactions are involved.
+This run is separate from the earlier test totals.
 
 ### Evidence
 
