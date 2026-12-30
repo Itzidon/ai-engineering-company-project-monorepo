@@ -1,3 +1,4 @@
+from data.pipelines.rfp_response.jobs import claim, run_response, can_resume
 from datetime import timedelta
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, UploadFile
@@ -21,6 +22,7 @@ def view(t):
         reason=t.reason,
         error=t.error,
         handoff=t.handoff,
+        retry_response=can_resume(t),
         retryable=t.status == "analizando"
         and bool(t.error or now() - t.updated_at > timedelta(minutes=10)),
     )
@@ -106,3 +108,20 @@ def retry(
     t.error = ""
     t.updated_at = now()
     return enqueue(db, t, bg)
+
+
+@router.post("/{key}/response", status_code=202)
+def start_response(
+    key: str, bg: BackgroundTasks, db: Session = Depends(get_db), user=Depends(owner)
+):
+    t = lookup(db, key, user, True)
+    try:
+        args = claim(t)
+    except (ValueError, TypeError, KeyError, AttributeError) as exc:
+        raise HTTPException(
+            409, "Se necesita un análisis completo y disponible."
+        ) from exc
+    response = view(t)
+    db.commit()
+    bg.add_task(run_response, *args)
+    return response

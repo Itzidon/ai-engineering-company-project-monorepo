@@ -38,6 +38,33 @@ export function mount(root) {
     if(t.error || t.reason)add(box,"p",t.error||t.reason);
     if(t.retryable)add(box,"button","Reintentar").onclick=()=>submit("/"+t.ticket_id+"/retry");
     if(!m)return;
+    const final=t.handoff.part3;
+    if(t.status==="analisis_completo" || t.retry_response){
+      const start=add(box,"button",t.retry_response?"Reintentar generación":"Generar borrador");
+      start.style.cssText="display:block;margin:14px 0;padding:10px 16px;color:white;background:#893317;border-radius:8px;cursor:pointer";
+      start.onclick=async()=>{start.disabled=true;try{await submit("/"+t.ticket_id+"/response");}finally{start.disabled=false;}};
+    }
+    if(!final){
+      for(const [dept,step] of Object.entries(t.handoff.progress||{})){
+        add(box,"p",teams[dept]+" · intento "+step.iteration+" · "+(step.evaluation_results?.overall_pass?"Evaluación superada":step.phase));
+      }
+    }else{
+      add(box,"h3",final.needs_human_review?"Borrador provisional · requiere revisión humana":"Borrador evaluado · disponible para la Parte 3");
+      if(final.ceo_policy?.requires_ceo_by_estimate===true)add(box,"p","Parte 3 · El valor anual estimado exige revisión de Mariana Restrepo (CEO).");
+      if(final.ceo_policy?.requires_ceo_by_estimate==null)add(box,"p","Parte 3 · Confirmar el valor anual en USD antes de decidir si corresponde revisión de la CEO.");
+      for(const section of final.sections){
+        const result=section.evaluation_results;
+        const panel=add(box,"section","");
+        panel.style.cssText="margin:12px 0;padding:14px;border-left:4px solid "+(section.needs_human_review?"#af5800":"#197450");
+        add(panel,"strong",teams[section.department_id]+" · "+section.contact+" · "+(section.needs_human_review?"Provisional":"Evaluación superada"));
+        add(panel,"p",section.draft_content);
+        add(panel,"small","Intentos "+section.iterations+" · Legibilidad "+result.readability.score+"/100 · Pertinencia "+(result.relevance.pass?"✓":"×")+" · Cumplimiento "+(result.compliance.pass?"✓":"×"));
+        if(result.feedback_for_generator)add(panel,"p",result.feedback_for_generator);
+        const info=add(panel,"details","");
+        add(info,"summary","Ver evaluación");
+        add(info,"pre",JSON.stringify(result,null,2)).style.whiteSpace="pre-wrap";
+      }
+    }
     add(box,"small",m.mode==="openai"?"Análisis con OpenAI":"Análisis por reglas");
     if(t.handoff.overview)add(box,"p",t.handoff.overview);
     for(const c of t.handoff.conflicts||[])add(box,"p","Revisar con Marketing · "+c);
@@ -66,7 +93,7 @@ export function mount(root) {
       list.replaceChildren();
       if(!tickets.length)add(list,"p","Todavía no hay solicitudes.");
       tickets.forEach(card);
-      if(tickets.some(t=>t.status==="analizando"&&!t.retryable))timer=setTimeout(refresh,1800);
+      if(tickets.some(t=>(t.status==="analizando"&&!t.retryable)||(["generando_borrador","en_evaluación"].includes(t.status)&&!t.handoff?.part3&&!t.retry_response)))timer=setTimeout(refresh,1800);
     }catch(e){if(!stopped){alert.textContent=e.message;timer=setTimeout(refresh,5000);}}
   }
   async function submit(path,body){
