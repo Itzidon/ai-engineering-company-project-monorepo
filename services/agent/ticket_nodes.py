@@ -8,6 +8,7 @@ import os
 
 from services.agent.auth_context import backend_token
 from services.agent.mcp_client import invoke_mcp_tool
+from services.agent.guardrails import sanitize_ticket, record_event
 
 
 def extract_ticket_id(question: str):
@@ -48,8 +49,7 @@ def ticket_node(state):
         elif isinstance(result, str):
             result = json.loads(result)
 
-        if not isinstance(result, dict) or result.get("id") != ticket_id:
-            raise ValueError("Respuesta MCP no valida")
+        result = sanitize_ticket(result, ticket_id)
 
         return {
             "ticket_result": {
@@ -58,7 +58,9 @@ def ticket_node(state):
             }
         }
 
-    except Exception:
+    except Exception as exc:
+        if isinstance(exc, (ValueError, TypeError, KeyError, IndexError, OverflowError)):
+            record_event("external_mcp", "structural", "block")
         return {
             "ticket_result": {
                 "status": "unavailable",

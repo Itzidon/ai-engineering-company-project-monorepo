@@ -53,7 +53,7 @@ def test_no_context():
     ) as generate:
 
         result = graph.invoke(
-            {"question": "Pregunta desconocida"},
+            {"question": "Procedimiento de una sucursal inexistente"},
             config={"configurable": {"thread_id": "unknown"}},
         )
 

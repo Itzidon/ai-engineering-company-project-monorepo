@@ -2,12 +2,12 @@
 
 import logging
 
-from fastapi import APIRouter, HTTPException, Header
+from fastapi import APIRouter, HTTPException, Header, Depends
 from pydantic import BaseModel, Field
 from typing import Literal
 from services.api.auth.security import get_current_user
 from services.agent.memory.store import MemoryStore
-from services.agent.memory.conversation import run_memory_turn
+from services.agent.harness import run_guarded_turn
 
 from services.agent.auth_context import backend_token
 from services.agent.tracing import run_agent
@@ -75,16 +75,17 @@ def agent_query(
     marker = backend_token.set(token)
 
     try:
-        if owner is not None:
-            result = run_memory_turn(
-                MemoryStore(conversation_id=request.conversation_id),
-                owner,
-                request.question,
-                responder=run_agent,
-                language=request.language,
-            )
-        else:
-            result = run_agent(request.question)
+        store = (
+            MemoryStore(conversation_id=request.conversation_id)
+            if owner is not None else None
+        )
+        result = run_guarded_turn(
+            request.question,
+            run_agent,
+            store=store,
+            owner=owner,
+            language=request.language,
+        )
 
         return AgentResponse(
             run_id=result["run_id"],
@@ -105,3 +106,16 @@ def agent_query(
 
     finally:
         backend_token.reset(marker)
+
+
+@router.get("/guardrails/summary")
+def security_summary(user=Depends(get_current_user)):
+    from services.agent.guardrails import guardrail_summary
+
+    if user["role"] != "admin":
+        raise HTTPException(
+            status_code=403,
+            detail="Resumen reservado a administradores",
+        )
+
+    return {"guardrails": guardrail_summary()}
