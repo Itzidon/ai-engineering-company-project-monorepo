@@ -1,6 +1,7 @@
 """Cliente MCP del agente de Brasaland."""
 
 import os
+from services.agent.tool_policy import validate_tool_call
 
 from langchain_mcp_adapters.client import (
     MultiServerMCPClient,
@@ -31,6 +32,7 @@ def create_mcp_client(token):
 
 
 async def invoke_mcp_tool(name, arguments, token):
+    arguments = validate_tool_call(name, arguments)
     client = create_mcp_client(token)
     tools = await client.get_tools()
 

@@ -1,0 +1,37 @@
+
+> brasaland-application@0.1.0 test
+> jest --runInBand --runTestsByPath tests/suppliers-api.test.ts --verbose --no-color
+
+PASS tests/suppliers-api.test.ts
+  ✓ maps supplier error 400 to a safe message (2 ms)
+  ✓ maps supplier error 422 to a safe message (1 ms)
+  ✓ maps supplier error 404 to a safe message (1 ms)
+  ✓ maps supplier error 409 to a safe message (1 ms)
+  ✓ maps supplier error 403 to a safe message (1 ms)
+  ✓ maps supplier error 500 to a safe message (1 ms)
+  ✓ does not attempt to parse an empty 204 response (4 ms)
+  ✓ converts malformed successful JSON to a safe domain error (1 ms)
+  fetchSuppliers
+    ✓ returns an empty supplier directory (8 ms)
+    ✓ wraps network failures without exposing internal details (16 ms)
+    ✓ returns the response and sends the expected input without mutating it (3 ms)
+    ✓ converts a connection failure to a safe domain error (2 ms)
+    ✓ sends the stored JWT and clears an expired session before redirecting (2 ms)
+  createSupplier
+    ✓ returns the response and sends the expected input without mutating it (3 ms)
+    ✓ converts a connection failure to a safe domain error (1 ms)
+    ✓ sends the stored JWT and clears an expired session before redirecting (2 ms)
+  updateRate
+    ✓ returns the response and sends the expected input without mutating it (3 ms)
+    ✓ converts a connection failure to a safe domain error (2 ms)
+    ✓ sends the stored JWT and clears an expired session before redirecting (2 ms)
+  updateStatus
+    ✓ returns the response and sends the expected input without mutating it (3 ms)
+    ✓ converts a connection failure to a safe domain error (1 ms)
+    ✓ sends the stored JWT and clears an expired session before redirecting (2 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       22 passed, 22 total
+Snapshots:   0 total
+Time:        0.734 s, estimated 1 s
+Ran all test suites within paths "tests/suppliers-api.test.ts".

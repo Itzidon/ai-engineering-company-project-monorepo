@@ -1,0 +1,27 @@
+test_empty_question (test_agent_validation.TestAgentValidation.test_empty_question) ... ok
+test_excessive_length (test_agent_validation.TestAgentValidation.test_excessive_length) ... ok
+test_maximum_length (test_agent_validation.TestAgentValidation.test_maximum_length) ... ok
+test_missing_question (test_agent_validation.TestAgentValidation.test_missing_question) ... ok
+test_valid_question (test_agent_validation.TestAgentValidation.test_valid_question) ... ok
+test_whitespace_question (test_agent_validation.TestAgentValidation.test_whitespace_question) ... ok
+test_environment_file_exclusion (test_build_protection.TestBuildProtection.test_environment_file_exclusion) ... ok
+test_environment_variants (test_build_protection.TestBuildProtection.test_environment_variants) ... ok
+test_git_metadata_exclusion (test_build_protection.TestBuildProtection.test_git_metadata_exclusion) ... ok
+test_mcp_default_exclusion (test_build_protection.TestBuildProtection.test_mcp_default_exclusion) ... ok
+test_nested_environment_files (test_build_protection.TestBuildProtection.test_nested_environment_files) ... ok
+test_backend_internal_redis (test_hardening.TestSecurityHardening.test_backend_internal_redis) ... ok
+test_evidence_files (test_hardening.TestSecurityHardening.test_evidence_files) ... ok
+test_hardening_report (test_hardening.TestSecurityHardening.test_hardening_report) ... ok
+test_mcp_non_root (test_hardening.TestSecurityHardening.test_mcp_non_root) ... ok
+test_redis_internal_network (test_hardening.TestSecurityHardening.test_redis_internal_network) ... ok
+test_redis_no_published_ports (test_hardening.TestSecurityHardening.test_redis_no_published_ports) ... ok
+test_worker_internal_redis (test_hardening.TestSecurityHardening.test_worker_internal_redis) ... ok
+test_agent_read_only (test_mcp_permissions.TestMCPPermissions.test_agent_read_only) ... ok
+test_inventory_viewer (test_mcp_permissions.TestMCPPermissions.test_inventory_viewer) ... ok
+test_no_permissions (test_mcp_permissions.TestMCPPermissions.test_no_permissions) ... ok
+test_ticket_manager (test_mcp_permissions.TestMCPPermissions.test_ticket_manager) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 0.088s
+
+OK

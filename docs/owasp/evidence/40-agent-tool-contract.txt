@@ -1,0 +1,14 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.1.1, pluggy-1.6.0 -- /workspaces/ai-engineering-company-project-monorepo/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspaces/ai-engineering-company-project-monorepo
+configfile: pyproject.toml
+plugins: platformdirs-4.14.9, cov-7.1.0, langsmith-0.16.10, anyio-4.15.1, asyncio-1.5.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 3 items
+
+docs/owasp/tests/test_agent_tool_contract.py::test_ticket_tool_contract[1] PASSED [ 33%]
+docs/owasp/tests/test_agent_tool_contract.py::test_ticket_tool_contract[25] PASSED [ 66%]
+docs/owasp/tests/test_agent_tool_contract.py::test_ticket_tool_contract[100] PASSED [100%]
+
+============================== 3 passed in 0.61s ===============================

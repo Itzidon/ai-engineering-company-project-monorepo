@@ -1,0 +1,95 @@
+=== BRASALAND - MCP APPLICATION CHECK ===
+Sun Dec 20 07:40:02 PM UTC 2026
+time="2026-12-20T19:40:02Z" level=warning msg="Found orphan containers (ai-engineering-company-project-monorepo-qdrant-1, ai-engineering-company-project-monorepo-backend-1, ai-engineering-company-project-monorepo-interfaces-1) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container ai-engineering-company-project-monorepo-mcp-run-d518e2da668f Creating 
+ Container ai-engineering-company-project-monorepo-mcp-run-d518e2da668f Created 
+Traceback (most recent call last):
+  File "/app/.venv/lib/python3.12/site-packages/urllib3/connection.py", line 239, in _new_conn
+    sock = connection.create_connection(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/.venv/lib/python3.12/site-packages/urllib3/util/connection.py", line 85, in create_connection
+    raise err
+  File "/app/.venv/lib/python3.12/site-packages/urllib3/util/connection.py", line 73, in create_connection
+    sock.connect(sa)
+ConnectionRefusedError: [Errno 111] Connection refused
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/app/.venv/lib/python3.12/site-packages/urllib3/connectionpool.py", line 793, in urlopen
+    response = self._make_request(
+               ^^^^^^^^^^^^^^^^^^^
+  File "/app/.venv/lib/python3.12/site-packages/urllib3/connectionpool.py", line 499, in _make_request
+    conn.request(
+  File "/app/.venv/lib/python3.12/site-packages/urllib3/connection.py", line 567, in request
+    self.endheaders()
+  File "/usr/local/lib/python3.12/http/client.py", line 1381, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+  File "/usr/local/lib/python3.12/http/client.py", line 1141, in _send_output
+    self.send(msg)
+  File "/usr/local/lib/python3.12/http/client.py", line 1085, in send
+    self.connect()
+  File "/app/.venv/lib/python3.12/site-packages/urllib3/connection.py", line 398, in connect
+    self.sock = self._new_conn()
+                ^^^^^^^^^^^^^^^^
+  File "/app/.venv/lib/python3.12/site-packages/urllib3/connection.py", line 254, in _new_conn
+    raise NewConnectionError(
+urllib3.exceptions.NewConnectionError: HTTPConnection(host='127.0.0.1', port=8180): Failed to establish a new connection: [Errno 111] Connection refused
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/app/.venv/lib/python3.12/site-packages/requests/adapters.py", line 696, in send
+    resp = conn.urlopen(
+           ^^^^^^^^^^^^^
+  File "/app/.venv/lib/python3.12/site-packages/urllib3/connectionpool.py", line 847, in urlopen
+    retries = retries.increment(
+              ^^^^^^^^^^^^^^^^^^
+  File "/app/.venv/lib/python3.12/site-packages/urllib3/util/retry.py", line 555, in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='127.0.0.1', port=8180): Max retries exceeded with url: /realms/brasaland/.well-known/openid-configuration (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=8180): Failed to establish a new connection: [Errno 111] Connection refused"))
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/app/.venv/lib/python3.12/site-packages/mcpauth/utils/_fetch_server_config.py", line 65, in fetch_server_config_by_well_known_url
+    response = requests.get(well_known_url, timeout=10)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/.venv/lib/python3.12/site-packages/requests/api.py", line 87, in get
+    return request("get", url, params=params, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/.venv/lib/python3.12/site-packages/requests/api.py", line 71, in request
+    return session.request(method=method, url=url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/.venv/lib/python3.12/site-packages/requests/sessions.py", line 651, in request
+    resp = self.send(prep, **send_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/.venv/lib/python3.12/site-packages/requests/sessions.py", line 784, in send
+    r = adapter.send(request, **kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/.venv/lib/python3.12/site-packages/requests/adapters.py", line 729, in send
+    raise ConnectionError(e, request=request)
+requests.exceptions.ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=8180): Max retries exceeded with url: /realms/brasaland/.well-known/openid-configuration (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=8180): Failed to establish a new connection: [Errno 111] Connection refused"))
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<string>", line 8, in <module>
+  File "/app/mcps/brasaland/app.py", line 15, in create_app
+    auth = get_auth()
+           ^^^^^^^^^^
+  File "/app/mcps/brasaland/auth.py", line 58, in get_auth
+    _auth = build_auth()
+            ^^^^^^^^^^^^
+  File "/app/mcps/brasaland/auth.py", line 20, in build_auth
+    issuer_config = fetch_server_config(
+                    ^^^^^^^^^^^^^^^^^^^^
+  File "/app/.venv/lib/python3.12/site-packages/mcpauth/utils/_fetch_server_config.py", line 136, in fetch_server_config
+    return fetch_server_config_by_well_known_url(well_known_url, type, transpile_data)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/.venv/lib/python3.12/site-packages/mcpauth/utils/_fetch_server_config.py", line 78, in fetch_server_config_by_well_known_url
+    raise MCPAuthConfigException(
+mcpauth.exceptions.MCPAuthConfigException: Failed to fetch server config from http://127.0.0.1:8180/realms/brasaland/.well-known/openid-configuration: HTTPConnectionPool(host='127.0.0.1', port=8180): Max retries exceeded with url: /realms/brasaland/.well-known/openid-configuration (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=8180): Failed to establish a new connection: [Errno 111] Connection refused"))
+Runtime UID: 10001
+

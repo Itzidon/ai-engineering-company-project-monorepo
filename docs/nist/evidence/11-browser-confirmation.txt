@@ -1,0 +1,23 @@
+
+Running 3 tests using 1 worker
+
+PASS: Simulated login completed
+MOCK: GET /api/suppliers
+MOCK: GET /api/suppliers
+MOCK: PATCH /api/suppliers/999/status
+MOCK: PATCH /api/suppliers/999/status
+  ✓  1 tests/nist-confirmation.spec.ts:8:7 › Human confirmation 1440px (1.5s)
+MOCK: GET /api/suppliers
+MOCK: GET /api/suppliers
+PASS: Simulated login completed
+MOCK: PATCH /api/suppliers/999/status
+MOCK: PATCH /api/suppliers/999/status
+  ✓  2 tests/nist-confirmation.spec.ts:8:7 › Human confirmation 390px (1.2s)
+PASS: Simulated login completed
+MOCK: GET /api/suppliers
+MOCK: GET /api/suppliers
+MOCK: PATCH /api/suppliers/999/status
+MOCK: PATCH /api/suppliers/999/status
+  ✓  3 tests/nist-confirmation.spec.ts:8:7 › Human confirmation 320px (1.3s)
+
+  3 passed (5.0s)

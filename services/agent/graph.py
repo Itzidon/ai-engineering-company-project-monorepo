@@ -10,7 +10,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 
 from data.pipelines.rag import (
     retrieve,
-    generate_answer,
+    generate_answer as rag_generate_answer,
     NO_CONTEXT,
 )
 
@@ -41,9 +41,27 @@ from services.agent.combined_nodes import (
     combined_response,
 )
 from services.agent.routing import detect_sources, rag_question
+from services.agent.decision_audit import audit_decision
+from services.agent.guardrails import classify_input, guard_response
+
+from services.agent.guardrails import (
+    SYSTEM_PROMPT, sanitize_rag_context, validate_answer
+)
+
+
+def generate_answer(question, context):
+    safe_context = sanitize_rag_context(context)
+    return validate_answer(
+        rag_generate_answer(
+            question, safe_context,
+            agent_system_prompt=SYSTEM_PROMPT
+        )
+    )
+
 
 class AgentState(TypedDict, total=False):
     question: str
+    search_query: str
     context: list[dict]
     answer: str
     ticket_result: dict
@@ -73,14 +91,30 @@ def receive_question(state: AgentState):
 
 def route_question(state: AgentState):
     if not state["question"]:
-        return "invalid_question"
+        return audit_decision("invalid_question")
     if len(detect_sources(state["question"])) > 1:
-        return "prepare_sources"
+        return audit_decision("prepare_sources")
     if extract_ticket_id(state["question"]) is not None:
-        return "ticket_lookup"
+        return audit_decision("ticket_lookup")
     if extract_product(state["question"]) is not None:
-        return "inventory_lookup"
-    return "retrieve"
+        return audit_decision("inventory_lookup")
+    return audit_decision("retrieve")
+
+
+def guarded_route_question(state):
+    if classify_input(state["question"]) != "domain":
+        return "guarded_input"
+    return route_question(state)
+
+
+@timed_node
+def guarded_input_node(state):
+    question = state["question"]
+    return {
+        "answer": guard_response(
+            question, classify_input(question)
+        )
+    }
 
 
 @timed_node
@@ -91,11 +125,11 @@ def invalid_question(state: AgentState):
 @timed_node
 def retrieve_node(state: AgentState):
     context = retrieve(
-        rag_question(state["question"]) if state.get("pending_sources") else state["question"],
+        rag_question(state["question"]) if state.get("pending_sources") else (state.get("search_query") or state["question"]),
         k=5,
         min_score=float(os.getenv("RAG_MIN_SCORE", "0.45")),
     )
-    return {"context": context}
+    return {"context": sanitize_rag_context(context)}
 
 
 def route_context(state: AgentState):
@@ -125,12 +159,14 @@ def after_answer(state):
     return END
 
 
-def build_graph(checkpointer=None):
+def build_graph(checkpointer=None, generation_node=None):
     graph = StateGraph(AgentState)
 
     graph.add_node("receive", receive_question)
+    graph.add_node("guarded_input", guarded_input_node)
+    graph.add_edge("guarded_input", END)
     graph.add_node("retrieve", retrieve_node)
-    graph.add_node("generate", generate_node)
+    graph.add_node("generate", generation_node or generate_node)
     graph.add_node("invalid_question", invalid_question)
     graph.add_node("no_context", no_context_node)
 
@@ -193,8 +229,9 @@ def build_graph(checkpointer=None):
 
     graph.add_conditional_edges(
         "receive",
-        route_question,
+        guarded_route_question,
         {
+            "guarded_input": "guarded_input",
             "invalid_question": "invalid_question",
             "prepare_sources": "prepare_sources",
             "retrieve": "retrieve",

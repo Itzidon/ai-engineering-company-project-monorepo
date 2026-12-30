@@ -1,0 +1,24 @@
+=== BRASALAND - REDIS AFTER HARDENING ===
+Sun Dec 20 07:51:56 PM UTC 2026
+PASS: Docker Compose configuration valid
+ Volume brasaland-owasp_redis_data Creating 
+ Volume brasaland-owasp_redis_data Creating 
+ Network brasaland-owasp_brasaland Creating 
+ Network brasaland-owasp_brasaland Creating 
+ Volume brasaland-owasp_redis_data Created 
+ Volume brasaland-owasp_redis_data Created 
+ Network brasaland-owasp_brasaland Created 
+ Network brasaland-owasp_brasaland Created 
+ Container brasaland-owasp-redis-1 Creating 
+ Container brasaland-owasp-redis-1 Created 
+ Container brasaland-owasp-redis-1 Starting 
+ Container brasaland-owasp-redis-1 Started 
+NAME                      IMAGE            COMMAND                  SERVICE   CREATED         STATUS         PORTS
+brasaland-owasp-redis-1   redis:7-alpine   "docker-entrypoint.s…"   redis     5 seconds ago   Up 5 seconds   6379/tcp
+=== Internal connectivity ===
+ Container brasaland-owasp-redis-run-ebd47eaf6e65 Creating 
+ Container brasaland-owasp-redis-run-ebd47eaf6e65 Created 
+PONG
+PASS: Redis internal connectivity
+=== Port isolation ===
+PASS: No published Redis ports
