@@ -60,7 +60,7 @@ def run(ticket_id, attempt, path):
                 db.get(RfpMetadata, t.rfp_id).fields = result["meta"]
                 for section in result["sections"]:
                     db.add(DepartmentSection(ticket_id=ticket_id, **section))
-                t.handoff = result["handoff"]
+                t.handoff = {**result["handoff"], "trace": sorted(result["trace"], key=lambda e:e["timestamp"])}
                 t.status = "analisis_completo"
             else:
                 t.status = "descartado"

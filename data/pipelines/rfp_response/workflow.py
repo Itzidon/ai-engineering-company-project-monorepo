@@ -30,7 +30,12 @@ def validate(key, h):
             raise ValueError("Incomplete workstream")
 
 
+from typing import Annotated
+from operator import add
+from ..rfp_trace import traced
+
 class State(TypedDict, total=False):
+    trace: Annotated[list, add]
     ctx: dict
     attempt: int
     draft: str
@@ -38,6 +43,7 @@ class State(TypedDict, total=False):
     report: object
 
 
+@traced("generate")
 def write(state):
     feedback = state.get("result", {}).get("feedback_for_generator", "")
     number = state.get("attempt", 0) + 1
@@ -46,6 +52,7 @@ def write(state):
     return {"draft": draft, "attempt": number}
 
 
+@traced("evaluate")
 def check(state):
     state["report"](CHECKING, state["attempt"], state["draft"], None)
     result = evaluate(state["draft"], state["ctx"])
@@ -106,7 +113,7 @@ def process(key, h, report=lambda *args: None):
         )
         passed = state["result"]["overall_pass"]
         return dict(
-            department_id=dept,
+            department_id=dept, trace=state["trace"],
             contact=item["contact"],
             draft_content=state["draft"],
             evaluation_results=state["result"],
@@ -120,7 +127,7 @@ def process(key, h, report=lambda *args: None):
         sections = list(pool.map(section, h["workstreams"]))
     return dict(
         ticket_id=key,
-        sections=sections,
+        sections=sections, trace=sorted((e for s in sections for e in s.pop("trace")),key=lambda e:e["timestamp"]),
         needs_human_review=any(s["needs_human_review"] for s in sections),
         ceo_policy={
             "above_usd_per_year": 50000,
